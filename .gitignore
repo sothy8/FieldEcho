@@ -49,3 +49,9 @@ coverage/
 # Kiro local state
 .worktrees/
 .agents/
+
+# data
+/dataset/
+
+# model
+/models
