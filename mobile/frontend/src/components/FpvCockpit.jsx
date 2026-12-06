@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useI18n, LangToggle } from "../i18n.jsx";
 
 function HudJoystick({ title, xLabel, yLabel, onChange }) {
   const padRef = useRef(null);
@@ -98,7 +99,9 @@ export default function FpvCockpit({
   onOpenDroneModal,
   onOpenTelegramModal,
   onOpenLab,
+  onOpenChat,
 }) {
+  const { lang, t } = useI18n();
   const stageRef = useRef(null);
   const dragRef = useRef({ mode: null, startX: 0, startY: 0, startCrop: null });
   const sticksRef = useRef({ roll: 0, pitch: 0, throttle: 0, yaw: 0 });
@@ -130,6 +133,7 @@ export default function FpvCockpit({
         if (!cancelled && res && !res.is_uncertain && res.top_label !== "normal") {
           setScoutAlert({
             label: res.top_label,
+            label_kh: res.advisory_kh?.name || "",
             confidence: res.top_confidence,
             severity: res.advisory?.severity || "Alert",
           });
@@ -265,18 +269,27 @@ export default function FpvCockpit({
   const pillText =
     status.mode === "demo"
       ? status.flying
-        ? "DEMO • FLYING"
-        : "DEMO READY"
+        ? t("pill.demoFlying")
+        : t("pill.demoReady")
       : status.connected
-      ? "LIVE FPV"
-      : "WAITING";
+      ? t("pill.live")
+      : t("pill.waiting");
+  const scoutLabel = scoutAlert
+    ? lang === "km" && scoutAlert.label_kh
+      ? scoutAlert.label_kh
+      : scoutAlert.label
+    : "";
+  const resultLabel =
+    analysis && lang === "km" && analysis.advisory_kh?.name ? analysis.advisory_kh.name : analysis?.top_label;
+  const resultSummary =
+    (lang === "km" ? analysis?.advisory_kh?.summary : null) || analysis?.advisory?.summary;
 
   return (
     <div className="fpv-cockpit">
       {/* Fullscreen Live Video Background */}
       <img
         src="/api/drone/stream"
-        alt="Live Drone FPV Feed"
+        alt={t("fpv.streamAlt")}
         className={`fpv-bg-stream ${fitMode}`}
         draggable={false}
       />
@@ -300,13 +313,13 @@ export default function FpvCockpit({
         >
           <span className="fpv-target-tag">
             {scoutAlert
-              ? `${scoutAlert.label} • ${(scoutAlert.confidence * 100).toFixed(0)}%`
-              : "CAPTURE ZONE"}
+              ? `${scoutLabel} • ${(scoutAlert.confidence * 100).toFixed(0)}%`
+              : t("fpv.captureZone")}
           </span>
           <div
             className="fpv-target-handle"
             onPointerDown={startTargetDrag("resize")}
-            title="Drag to resize capture zone"
+            title={t("fpv.resizeTitle")}
           />
         </div>
       </div>
@@ -341,7 +354,7 @@ export default function FpvCockpit({
               className="hud-sample-select hide-sm"
               value={selectedSample}
               onChange={(e) => onSelectSample(e.target.value)}
-              aria-label="Demo leaf sample"
+              aria-label={t("fpv.sampleAria")}
             >
               {samples.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -375,34 +388,38 @@ export default function FpvCockpit({
           <button
             className={`hud-pill-btn ${autoScout ? "scout-on" : ""}`}
             onClick={() => setAutoScout((v) => !v)}
-            title="Continuously scan capture zone for leaf diseases"
+            title={t("fpv.scoutTitle")}
           >
-            {autoScout ? "Scout: ON" : "Scout: OFF"}
+            {autoScout ? t("fpv.scoutOn") : t("fpv.scoutOff")}
           </button>
           <button
             className="hud-pill-btn hide-sm"
             onClick={onResetCrop}
-            title="Reset capture zone to center"
+            title={t("fpv.centerTitle")}
           >
-            Center Box
+            {t("fpv.centerBox")}
           </button>
           <button
             className="hud-pill-btn"
             onClick={() => setFitMode((m) => (m === "cover" ? "contain" : "cover"))}
-            title="Toggle video fit"
+            title={t("fpv.fitTitle")}
           >
-            {fitMode === "cover" ? "Fit" : "Fill"}
+            {fitMode === "cover" ? t("fpv.fit") : t("fpv.fill")}
+          </button>
+          <button className="hud-pill-btn ai" onClick={onOpenChat}>
+            {t("fpv.aiChat")}
           </button>
           <button className="hud-pill-btn accent" onClick={onOpenLab}>
-            Leaf Lab
+            {t("fpv.leafLab")}
           </button>
           <button className="hud-pill-btn" onClick={onOpenDroneModal}>
-            Setup
+            {t("fpv.setup")}
           </button>
           <button className="hud-pill-btn" onClick={onOpenTelegramModal}>
-            Telegram
+            {t("fpv.telegram")}
             {queuedCount > 0 && <span className="badge">{queuedCount}</span>}
           </button>
+          <LangToggle className="hud-pill-btn" />
         </div>
       </header>
 
@@ -410,11 +427,11 @@ export default function FpvCockpit({
       {autoScout && scoutAlert && !showResultToast && (
         <div className="fpv-scout-banner">
           <span>
-            Detected <strong>{scoutAlert.label}</strong> (
-            {(scoutAlert.confidence * 100).toFixed(0)}%) in capture zone
+            {t("fpv.detected")} <strong>{scoutLabel}</strong> (
+            {(scoutAlert.confidence * 100).toFixed(0)}%) {t("fpv.inZone")}
           </span>
           <button className="btn btn-primary btn-xs" onClick={onAnalyze}>
-            Lock &amp; Scan
+            {t("fpv.lockScan")}
           </button>
         </div>
       )}
@@ -425,30 +442,33 @@ export default function FpvCockpit({
           <div className="fpv-result-main">
             <div>
               <div className="fpv-result-label">
-                {analysis.is_uncertain ? "Uncertain Leaf" : analysis.top_label}
+                {analysis.is_uncertain ? t("fpv.uncertainLeaf") : resultLabel}
                 <span className="fpv-result-conf">
                   {(analysis.top_confidence * 100).toFixed(1)}%
                 </span>
               </div>
               <div className="fpv-result-sub">
-                {analysis.advisory?.summary || "Leaf scan complete"}
+                {resultSummary || t("fpv.scanComplete")}
               </div>
             </div>
             <div className="fpv-result-actions">
+              <button className="hud-pill-btn ai" onClick={onOpenChat}>
+                {t("fpv.askAi")}
+              </button>
               <button className="hud-pill-btn" onClick={onOpenLab}>
-                Details
+                {t("fpv.details")}
               </button>
               <button
                 className="btn btn-primary btn-xs"
                 disabled={sendingTelegram}
                 onClick={onSendTelegram}
               >
-                {sendingTelegram ? "Sending..." : "Alert"}
+                {sendingTelegram ? t("fpv.sending") : t("fpv.alert")}
               </button>
               <button
                 className="hud-close-btn"
                 onClick={() => setShowResultToast(false)}
-                aria-label="Dismiss"
+                aria-label={t("fpv.dismiss")}
               >
                 ✕
               </button>
@@ -473,16 +493,16 @@ export default function FpvCockpit({
         <div className="fpv-flight-dock">
           <div className="fpv-dock-row">
             <button onClick={() => onCommand("takeoff")} className="hud-cmd-btn takeoff">
-              Takeoff
+              {t("fpv.takeoff")}
             </button>
             <button onClick={() => onCommand("land")} className="hud-cmd-btn land">
-              Land
+              {t("fpv.land")}
             </button>
             <button onClick={() => onCommand("calibrate")} className="hud-cmd-btn">
-              Calibrate
+              {t("fpv.calibrate")}
             </button>
             <button onClick={() => onCommand("emergency_stop")} className="hud-cmd-btn stop">
-              STOP
+              {t("fpv.stop")}
             </button>
           </div>
           <button
@@ -490,7 +510,7 @@ export default function FpvCockpit({
             disabled={analyzing}
             onClick={onAnalyze}
           >
-            {analyzing ? "Scanning Leaf..." : "Capture & Scan Leaf"}
+            {analyzing ? t("fpv.scanning") : t("fpv.captureScan")}
           </button>
         </div>
 

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
+import { useI18n, RichText } from "../i18n.jsx";
 
 export default function TelegramModal({ open, config, onClose, onSave, onTest }) {
+  const { t } = useI18n();
   const [botToken, setBotToken] = useState("");
   const [chatId, setChatId] = useState(config.chat_id || "");
   const [threshold, setThreshold] = useState(config.min_confidence ?? 0.6);
@@ -47,20 +49,20 @@ export default function TelegramModal({ open, config, onClose, onSave, onTest })
     <div className="modal">
       <div className="modal-card">
         <div className="modal-header">
-          <h3>Telegram Bot Setup (@BotFather)</h3>
+          <h3>{t("tgModal.title")}</h3>
           <button className="btn btn-ghost btn-xs" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
           <details className="setup-guide" open>
-            <summary>How to create your Bot &amp; get Chat ID (3 steps)</summary>
+            <summary>{t("tgModal.guide")}</summary>
             <ol>
-              <li>Open Telegram, search <strong>@BotFather</strong>, send <code>/newbot</code>, name your bot (e.g. <em>FieldEcho Alert</em>), and copy the <strong>Bot Token</strong>.</li>
-              <li>Search your new bot by username and tap <strong>Start</strong> (send any message like <code>hi</code>).</li>
-              <li>Message <strong>@userinfobot</strong> on Telegram to get your numeric <strong>Chat ID</strong> (or use a group ID).</li>
+              <li><RichText text={t("tgModal.step1")} /></li>
+              <li><RichText text={t("tgModal.step2")} /></li>
+              <li><RichText text={t("tgModal.step3")} /></li>
             </ol>
           </details>
 
-          <label className="field-label">Bot Token</label>
+          <label className="field-label">{t("tgModal.botToken")}</label>
           <input
             type="password"
             className="input"
@@ -68,18 +70,18 @@ export default function TelegramModal({ open, config, onClose, onSave, onTest })
             onChange={(e) => setBotToken(e.target.value)}
             placeholder={
               config.has_token
-                ? `Saved (${config.bot_token_masked})`
+                ? t("tgModal.savedToken", { masked: config.bot_token_masked })
                 : "123456789:ABCdefGHIjklMNO..."
             }
           />
 
           <div className="grid-2">
             <div>
-              <label className="field-label">Chat ID</label>
-              <input className="input" value={chatId} onChange={(e) => setChatId(e.target.value)} placeholder="e.g. 987654321" />
+              <label className="field-label">{t("tgModal.chatId")}</label>
+              <input className="input" value={chatId} onChange={(e) => setChatId(e.target.value)} placeholder={t("tgModal.chatIdPlaceholder")} />
             </div>
             <div>
-              <label className="field-label">Confidence Threshold</label>
+              <label className="field-label">{t("tgModal.threshold")}</label>
               <input
                 type="number"
                 step="0.05"
@@ -94,23 +96,23 @@ export default function TelegramModal({ open, config, onClose, onSave, onTest })
 
           <label className="checkbox-row">
             <input type="checkbox" checked={autoAlert} onChange={(e) => setAutoAlert(e.target.checked)} />
-            <span>Auto-send Telegram alert whenever a disease is detected above threshold</span>
+            <span>{t("tgModal.autoAlert")}</span>
           </label>
 
           {testResult && (
             <div className={`probe-result ${testResult.ok ? "ok" : "err"}`}>
               {testResult.ok
-                ? `Connected! Test message sent from @${testResult.bot_username}.`
+                ? t("tgModal.connected", { bot: testResult.bot_username })
                 : testResult.error}
             </div>
           )}
         </div>
         <div className="modal-footer">
           <button className="btn btn-secondary" onClick={handleTest} disabled={testing}>
-            {testing ? "Testing..." : "Save & Test Bot"}
+            {testing ? t("tgModal.testing") : t("tgModal.saveTest")}
           </button>
           <button className="btn btn-primary" onClick={() => onSave(buildPayload(), true)}>
-            Save
+            {t("tgModal.save")}
           </button>
         </div>
       </div>

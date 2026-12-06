@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
+import { useI18n, RichText } from "../i18n.jsx";
 
 export default function DroneModal({ open, status, onClose, onProbe, onSave }) {
+  const { t } = useI18n();
   const [mode, setMode] = useState(status.mode || "demo");
   const [preset, setPreset] = useState(status.preset || "e88_wifi_uav");
   const [ip, setIp] = useState(status.ip || "192.168.1.1");
@@ -48,39 +50,39 @@ export default function DroneModal({ open, status, onClose, onProbe, onSave }) {
     <div className="modal">
       <div className="modal-card">
         <div className="modal-header">
-          <h3>E88 Pro (B09H2626X4) Connection</h3>
+          <h3>{t("drone.title")}</h3>
           <button className="btn btn-ghost btn-xs" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
           <div className="info-banner">
-            <strong>Honest Setup Note:</strong> The E88 Pro has no official SDK. Connect your phone/Mac to its Wi-Fi hotspot (e.g. <code>FLOW-xxxxxx</code> or <code>WiFi_4K_xxxxxx</code>), then probe the connection below. Use <strong>Demo Mode</strong> anytime to present without flying.
+            <RichText text={t("drone.note")} />
           </div>
 
-          <label className="field-label">Operating Mode</label>
+          <label className="field-label">{t("drone.mode")}</label>
           <select className="input" value={mode} onChange={(e) => setMode(e.target.value)}>
-            <option value="demo">Demo Simulation Mode (Dataset / Camera)</option>
-            <option value="live">Live E88 Pro Wi-Fi Mode (UDP + RTSP)</option>
+            <option value="demo">{t("drone.modeDemo")}</option>
+            <option value="live">{t("drone.modeLive")}</option>
           </select>
 
-          <label className="field-label">Firmware Preset</label>
+          <label className="field-label">{t("drone.preset")}</label>
           <select className="input" value={preset} onChange={(e) => handlePresetChange(e.target.value)}>
-            <option value="e88_wifi_uav">E88 Pro / WiFi UAV (192.168.1.1:8800)</option>
-            <option value="e88_legacy">E88 / E58 Variant (192.168.0.1:8090)</option>
-            <option value="e88_custom">Custom IP / Port</option>
+            <option value="e88_wifi_uav">{t("drone.presetWifiUav")}</option>
+            <option value="e88_legacy">{t("drone.presetLegacy")}</option>
+            <option value="e88_custom">{t("drone.presetCustom")}</option>
           </select>
 
           <div className="grid-2">
             <div>
-              <label className="field-label">Drone IP</label>
+              <label className="field-label">{t("drone.ip")}</label>
               <input className="input" value={ip} onChange={(e) => setIp(e.target.value)} />
             </div>
             <div>
-              <label className="field-label">UDP Control Port</label>
+              <label className="field-label">{t("drone.udpPort")}</label>
               <input className="input" type="number" value={udpPort} onChange={(e) => setUdpPort(e.target.value)} />
             </div>
           </div>
 
-          <label className="field-label">RTSP Video URL</label>
+          <label className="field-label">{t("drone.rtspUrl")}</label>
           <input className="input" value={rtspUrl} onChange={(e) => setRtspUrl(e.target.value)} />
 
           {probeRes && (
@@ -93,7 +95,7 @@ export default function DroneModal({ open, status, onClose, onProbe, onSave }) {
         </div>
         <div className="modal-footer">
           <button className="btn btn-secondary" onClick={handleProbe} disabled={probing}>
-            {probing ? "Probing..." : "Probe Connection"}
+            {probing ? t("drone.probing") : t("drone.probe")}
           </button>
           <button
             className="btn btn-primary"
@@ -107,7 +109,7 @@ export default function DroneModal({ open, status, onClose, onProbe, onSave }) {
               })
             }
           >
-            Apply Settings
+            {t("drone.apply")}
           </button>
         </div>
       </div>
