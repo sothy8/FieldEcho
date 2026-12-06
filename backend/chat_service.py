@@ -14,7 +14,9 @@ from backend.tts_service import TtsService, TtsUnavailable
 logger = logging.getLogger("uvicorn.error.fieldecho")
 
 MAX_HISTORY_TURNS = 6
+MAX_HISTORY_TURN_CHARS = 1000
 MAX_NEW_TOKENS = 256
+HEALTHY_DISEASE_ID = "healthy_leaf"
 
 KM_NOTICE = "AI កំពុងក្រៅបណ្ដាញ — ចម្លើយនេះមកពីមូលដ្ឋានចំណេះដឹង។"
 EN_NOTICE = "AI is offline — this answer comes from the knowledge base."
@@ -118,8 +120,13 @@ class ChatService:
     def _select_entry(
         self, question: str, diagnosis: dict[str, Any] | None
     ) -> tuple[dict[str, Any] | None, bool]:
-        """(entry, uncertain): keyword hit in the question, else the current diagnosis entry, else none."""
+        """(entry, uncertain): keyword hit in the question, else the current diagnosis entry, else none.
+        A healthy-leaf hit ("is my plant healthy?") never overrides a scanned diagnosis."""
         hit = self.kb.search(question)
+        if hit is not None and hit["disease_id"] == HEALTHY_DISEASE_ID:
+            scanned, uncertain = self._diagnosis_entry(diagnosis)
+            if scanned is not None:
+                return scanned, uncertain
         if hit is not None:
             return hit, False
         return self._diagnosis_entry(diagnosis)
@@ -153,7 +160,7 @@ class ChatService:
 
         messages = [{"role": "system", "content": content}]
         turns = [
-            {"role": turn["role"], "content": str(turn["content"]).strip()}
+            {"role": turn["role"], "content": str(turn["content"]).strip()[:MAX_HISTORY_TURN_CHARS]}
             for turn in (history or [])
             if isinstance(turn, dict)
             and turn.get("role") in ("user", "assistant")

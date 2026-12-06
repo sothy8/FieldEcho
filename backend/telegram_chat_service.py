@@ -38,6 +38,7 @@ KM_WELCOME = (
 )
 KM_UNSUPPORTED = "សូមផ្ញើសំណួររបស់អ្នកជាអក្សរ ឬជាសារជាសំឡេង។"
 KM_TOO_LONG = "សារជាសំឡេងវែងពេក។ សូមផ្ញើសារជាសំឡេងដែលខ្លីជាង ២ នាទី។"
+KM_VOICE_FAILED = "មិនអាចដំណើរការសារជាសំឡេងរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។"
 
 _TOKEN_URL_RE = re.compile(r"bot\d+:[A-Za-z0-9_-]+")
 
@@ -202,17 +203,21 @@ class TelegramChatBot:
 
     def _handle_voice(self, chat_id: str, message_id: int | None, file_id: str) -> None:
         self._send_chat_action(chat_id, "record_voice")
-        audio = self._download_file(file_id)
-        history = self._history(chat_id)
-        result = self.chat_service.voice_chat(
-            audio, filename="voice.ogg", history=list(history), language="auto",
-            diagnosis=self.get_diagnosis(), speak=False,
-        )
-        transcript = result.get("transcript") or ""
-        if transcript:
-            history.append({"role": "user", "content": transcript})
-            history.append({"role": "assistant", "content": result["reply"]})
-        self._reply(chat_id, message_id, result, transcript=transcript)
+        try:
+            audio = self._download_file(file_id)
+            history = self._history(chat_id)
+            result = self.chat_service.voice_chat(
+                audio, filename="voice.ogg", history=list(history), language="auto",
+                diagnosis=self.get_diagnosis(), speak=False,
+            )
+            transcript = result.get("transcript") or ""
+            if transcript:
+                history.append({"role": "user", "content": transcript})
+                history.append({"role": "assistant", "content": result["reply"]})
+            self._reply(chat_id, message_id, result, transcript=transcript)
+        except Exception as exc:  # noqa: BLE001 - the farmer must always get an answer
+            logger.warning("Telegram voice message failed (%s: %s).", type(exc).__name__, self._redact(str(exc)))
+            self._send_message(chat_id, KM_VOICE_FAILED, message_id)
 
     def _reply(self, chat_id: str, message_id: int | None, result: dict[str, Any], transcript: str) -> None:
         parts = []

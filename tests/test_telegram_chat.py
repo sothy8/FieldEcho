@@ -25,6 +25,7 @@ class FakeTelegram:
         self.updates: list[list[dict]] = []
         self.offline = False
         self.fail_methods: set[str] = set()
+        self.download_status = 200
 
     def methods(self) -> list[str]:
         return [c["method"] for c in self.calls]
@@ -52,7 +53,7 @@ class FakeTelegram:
     def get(self, url, timeout=None):
         assert url == f"https://api.telegram.org/file/bot{TOKEN}/{FILE_PATH}"
         self.calls.append({"method": "download", "url": url, "timeout": timeout})
-        resp = FakeResponse(200, {})
+        resp = FakeResponse(self.download_status, {})
         resp.content = VOICE_BYTES
         return resp
 
@@ -145,6 +146,21 @@ def test_voice_note_is_transcribed_and_answered(bot):
     assert text.endswith(FAKE_KM_REPLY)
     assert bot.tg.sent("sendChatAction")[0]["json"]["action"] == "record_voice"
     assert bot.tg.methods().index("sendMessage") < bot.tg.methods().index("sendVoice")
+
+
+def test_failed_voice_download_gets_khmer_retry_message(bot, caplog):
+    from backend.telegram_chat_service import KM_VOICE_FAILED
+    caplog.set_level(logging.INFO, logger="uvicorn.error.fieldecho")
+    bot.tg.download_status = 502
+    result = bot.bot.handle_update(_update(voice=_voice()))
+    assert result == {"handled": True, "kind": "voice"}
+    assert bot.ai.paths("/asr") == []
+    message = bot.tg.sent("sendMessage")[-1]["json"]
+    assert message["text"] == KM_VOICE_FAILED
+    assert message["reply_to_message_id"] == 101
+    assert bot.tg.sent("sendVoice") == []
+    assert "voice message failed" in caplog.text
+    assert TOKEN not in caplog.text
 
 
 def test_history_is_kept_per_chat(bot):

@@ -69,16 +69,18 @@ class KnowledgeService:
         return self.get(LABEL_TO_DISEASE_ID.get(label, label))
 
     def search(self, question: str) -> dict[str, Any] | None:
-        """Entry whose keywords appear most often in the question (substring match); None if no hit."""
+        """Entry whose keywords appear most often in the question (substring match), ties broken by the
+        longest matched keyword; None if no hit."""
         q = (question or "").lower()
         if not q.strip():
             return None
         best: dict[str, Any] | None = None
-        best_hits = 0
+        best_score = (0, 0)
         for entry in self.entries:
-            hits = sum(1 for kw in entry.get("keywords", []) if kw and kw.lower() in q)
-            if hits > best_hits:
-                best, best_hits = entry, hits
+            matched = [kw for kw in entry.get("keywords", []) if kw and kw.lower() in q]
+            score = (len(matched), max((len(kw) for kw in matched), default=0))
+            if score > best_score:
+                best, best_score = entry, score
         return best
 
     def all_names(self, language: str = "km") -> list[str]:

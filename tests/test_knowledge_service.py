@@ -73,6 +73,11 @@ def test_search_by_keywords(kb, question, disease_id):
 
 def test_search_no_hit(kb):
     assert kb.search("hello there") is None
+
+
+@pytest.mark.parametrize("question", ["តើវីរុសអ្វីខ្លះធ្វើឱ្យស្រូវឈឺ?", "ស្លឹកចង្អៀត", "ស្លឹករលាកដោយថ្ងៃ"])
+def test_generic_khmer_words_are_not_keywords(kb, question):
+    assert kb.search(question) is None
     assert kb.search("") is None
 
 

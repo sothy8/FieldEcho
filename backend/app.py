@@ -31,6 +31,7 @@ REACT_DIST_DIR = ROOT_DIR / "mobile" / "frontend" / "dist"
 WEB_DIR = ROOT_DIR / "mobile" / "web"
 DEFAULT_CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.60"))
 MAX_VOICE_UPLOAD_BYTES = 10 * 1024 * 1024
+MAX_CHAT_MESSAGE_CHARS = 1000
 
 _shutdown_event = asyncio.Event()
 _app_loop: asyncio.AbstractEventLoop | None = None
@@ -365,6 +366,8 @@ def ai_health() -> dict[str, Any]:
 def ai_chat(req: ChatRequest) -> dict[str, Any]:
     if not req.message.strip():
         raise HTTPException(status_code=400, detail="សូមវាយសំណួររបស់អ្នក។")
+    if len(req.message) > MAX_CHAT_MESSAGE_CHARS:
+        raise HTTPException(status_code=400, detail="សំណួរវែងពេក។ សូមសរសេរឱ្យខ្លីជាង ១០០០ តួអក្សរ។")
     return chat_service.text_chat(
         req.message,
         history=[turn.model_dump() for turn in req.history],

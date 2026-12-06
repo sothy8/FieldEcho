@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import logging
 
+import pytest
+
 from conftest import FAKE_EN_REPLY, FAKE_KM_REPLY, TEST_SECRET
 
 from backend.chat_service import EN_NOTICE, KM_NOTICE, KM_SYSTEM_PROMPT
@@ -83,6 +85,47 @@ def test_khmer_keyword_grounds_on_named_disease(chat_app):
     assert data["disease_id"] == "tungro"
     tungro = chat_app.service.kb.get("tungro")
     assert tungro["symptoms_kh"] in _system_prompt(chat_app)
+
+
+@pytest.mark.parametrize(
+    "question, language",
+    [("Is my rice plant healthy?", "en"), ("តើស្លឹកស្រូវរបស់ខ្ញុំមានសុខភាពល្អទេ?", "km")],
+)
+def test_healthy_question_after_disease_scan_grounds_on_diagnosis(chat_app, question, language):
+    chat_app.set_diagnosis("blast", confidence=0.90)
+    blast = chat_app.service.kb.get("rice_blast")
+    online = chat_app.client.post("/api/ai/chat", json={"message": question}).json()
+    assert online["source"] == "llm"
+    assert online["disease_id"] == "rice_blast"
+    symptoms_key = "symptoms_kh" if language == "km" else "symptoms"
+    assert blast[symptoms_key] in _system_prompt(chat_app)
+    healthy = chat_app.service.kb.get("healthy_leaf")
+    assert healthy[symptoms_key] not in _system_prompt(chat_app)
+    chat_app.ai.mode = "offline"
+    offline = chat_app.client.post("/api/ai/chat", json={"message": question}).json()
+    assert offline["source"] == "knowledge_base"
+    assert offline["disease_id"] == "rice_blast"
+    assert offline["reply"] == chat_app.service.kb.fallback_answer(blast, language)
+
+
+def test_healthy_question_without_scan_uses_healthy_entry(chat_app):
+    data = chat_app.client.post("/api/ai/chat", json={"message": "What does a healthy leaf look like?"}).json()
+    assert data["disease_id"] == "healthy_leaf"
+
+
+def test_too_long_message_is_400_with_khmer_detail(chat_app):
+    resp = chat_app.client.post("/api/ai/chat", json={"message": "ក" * 1001})
+    assert resp.status_code == 400
+    assert contains_khmer(resp.json()["detail"])
+    assert chat_app.ai.paths("/chat") == []
+    assert chat_app.client.post("/api/ai/chat", json={"message": "ក" * 1000}).status_code == 200
+
+
+def test_history_turn_content_is_truncated(chat_app):
+    history = [{"role": "user", "content": "x" * 5000}]
+    chat_app.client.post("/api/ai/chat", json={"message": KM_QUESTION, "history": history})
+    messages = chat_app.ai.paths("/chat")[-1]["json"]["messages"]
+    assert messages[1]["content"] == "x" * 1000
 
 
 def test_offline_returns_khmer_kb_fallback_and_caches_offline(chat_app, caplog):
