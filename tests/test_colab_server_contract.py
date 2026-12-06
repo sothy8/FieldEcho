@@ -43,6 +43,7 @@ def colab(tmp_path, monkeypatch):
     spec.loader.exec_module(module)
 
     calls = SimpleNamespace(decode=[], transcribe=[], generate=[])
+    fake = SimpleNamespace(reply=f"  {KM_REPLY}  ", finish_reason="stop")
 
     def fake_decode(data):
         calls.decode.append(data)
@@ -58,13 +59,13 @@ def colab(tmp_path, monkeypatch):
 
     def fake_generate(messages, max_new_tokens):
         calls.generate.append((messages, max_new_tokens))
-        return f"  {KM_REPLY}  "
+        return {"reply": fake.reply, "finish_reason": fake.finish_reason}
 
     monkeypatch.setattr(module, "decode_audio", fake_decode)
     monkeypatch.setattr(module, "transcribe", fake_transcribe)
     monkeypatch.setattr(module, "generate_reply", fake_generate)
     module.STATE.update(ready=True, device="cuda")
-    return SimpleNamespace(module=module, client=TestClient(module.app), calls=calls)
+    return SimpleNamespace(module=module, client=TestClient(module.app), calls=calls, fake=fake)
 
 
 def _headers(secret: str = TEST_SECRET) -> dict[str, str]:
@@ -138,7 +139,7 @@ def test_health_fields(colab):
         "device": "cuda",
         "asr_model": "seanghay/whisper-small-khmer-v2",
         "lid_model": "openai/whisper-small",
-        "llm_model": "SeaLLMs/SeaLLMs-v3-1.5B-Chat",
+        "llm_model": "SeaLLMs/SeaLLMs-v3-7B-Chat",
     }
 
 
@@ -194,6 +195,7 @@ def test_chat_returns_reply(colab):
     assert resp.status_code == 200
     data = resp.json()
     assert data["reply"] == KM_REPLY
+    assert data["finish_reason"] == "stop"
     assert isinstance(data["elapsed_ms"], int)
     assert colab.calls.generate == [(messages, 256)]
 
@@ -267,3 +269,41 @@ def test_ai_client_reports_not_ready_server_offline(colab, monkeypatch):
     colab.module.STATE["ready"] = False
     health = AiClient().health(force=True)
     assert health["ai_online"] is False and health["detail"] == "not_ready"
+
+
+def test_chat_reports_length_finish_and_client_trims(colab, monkeypatch):
+    from backend.ai_client_service import AiClient
+    colab.fake.reply = "សូមដកស្លឹកឈឺចេញ។ ២. បាញ់"
+    colab.fake.finish_reason = "length"
+    body = {"messages": [{"role": "user", "content": "សួស្ដី"}], "max_new_tokens": 64}
+    data = colab.client.post("/chat", headers=_headers(), json=body).json()
+    assert data["finish_reason"] == "length"
+    _route_requests_into(monkeypatch, colab.client)
+    assert AiClient().generate(body["messages"], max_new_tokens=64) == "សូមដកស្លឹកឈឺចេញ។"
+
+
+# ── Notebook checks that need no GPU ─────────────────────────────────────────
+def _notebook():
+    return nbformat.read(NOTEBOOK, as_version=4)
+
+
+def test_notebook_code_cells_compile():
+    for i, cell in enumerate(_notebook().cells):
+        if cell.cell_type != "code":
+            continue
+        lines = cell.source.split("\n")
+        if lines and lines[0].startswith(WRITEFILE):
+            lines = lines[1:]
+        src = "\n".join(line for line in lines if not line.strip().startswith(("!", "%")))
+        compile(src, f"cell{i}", "exec")
+
+
+def test_notebook_uses_7b_4bit():
+    cells = [c.source for c in _notebook().cells if c.cell_type == "code"]
+    config = next(src for src in cells if src.startswith("# 5. Configuration"))
+    assert 'LLM_MODEL = "SeaLLMs/SeaLLMs-v3-7B-Chat"' in config
+    assert "LLM_LOAD_IN_4BIT = True" in config
+    assert "FIELDECHO_LLM_4BIT" in config
+    server = _server_source()
+    assert "BitsAndBytesConfig" in server
+    assert "bitsandbytes" in next(src for src in cells if src.startswith("# 3. Python packages"))
