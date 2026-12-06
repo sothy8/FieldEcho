@@ -16,15 +16,20 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from backend.ai_client_service import AiClient
+from backend.chat_service import ChatService
 from backend.drone_service import DroneService
+from backend.knowledge_service import KnowledgeService
 from backend.model_service import RiceDiseaseModelService
 from backend.telegram_service import TelegramAlertService
+from backend.tts_service import AUDIO_DIR, TTS_UNAVAILABLE_KH, TtsService, TtsUnavailable
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT_DIR / ".env")
 REACT_DIST_DIR = ROOT_DIR / "mobile" / "frontend" / "dist"
 WEB_DIR = ROOT_DIR / "mobile" / "web"
 DEFAULT_CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.60"))
+MAX_VOICE_UPLOAD_BYTES = 10 * 1024 * 1024
 
 _shutdown_event = asyncio.Event()
 _app_loop: asyncio.AbstractEventLoop | None = None
@@ -62,10 +67,19 @@ app.add_middleware(
 model_service = RiceDiseaseModelService()
 drone_service = DroneService()
 telegram_service = TelegramAlertService()
+knowledge_service = KnowledgeService()
+ai_client = AiClient()
+tts_service = TtsService()
+chat_service = ChatService(ai_client, tts_service, knowledge_service)
 
 # Store last analyzed cropped bytes for one-tap Telegram alert
 _last_analysis_lock_bytes: bytes | None = None
 _last_analysis_meta: dict[str, Any] | None = None
+
+
+def get_current_diagnosis() -> dict[str, Any] | None:
+    """Latest leaf analysis result (grounding context for the AI chat), or None before the first scan."""
+    return _last_analysis_meta
 
 
 class DroneConfigRequest(BaseModel):
@@ -109,6 +123,23 @@ class TelegramConfigRequest(BaseModel):
 
 class TelegramSendRequest(BaseModel):
     note: str = ""
+
+
+class ChatTurn(BaseModel):
+    role: str
+    content: str
+
+
+class ChatRequest(BaseModel):
+    message: str
+    history: list[ChatTurn] = []
+    language: str = "auto"
+    speak: bool = True
+
+
+class TtsRequest(BaseModel):
+    text: str
+    language: str = "auto"
 
 
 @app.get("/api/health")
@@ -308,6 +339,75 @@ def send_last_to_telegram(req: TelegramSendRequest) -> dict[str, Any]:
 @app.post("/api/telegram/flush")
 def flush_telegram_queue() -> dict[str, Any]:
     return telegram_service.flush_queue()
+
+
+# ── AI Voice Chat Endpoints ──────────────────────────────────────────────────
+
+@app.get("/api/ai/health")
+def ai_health() -> dict[str, Any]:
+    status = chat_service.ai.health(force=True)
+    status["tts"] = {
+        "provider": chat_service.tts.provider,
+        "voice_km": chat_service.tts.voice_km,
+        "voice_en": chat_service.tts.voice_en,
+    }
+    return status
+
+
+@app.post("/api/ai/chat")
+def ai_chat(req: ChatRequest) -> dict[str, Any]:
+    if not req.message.strip():
+        raise HTTPException(status_code=400, detail="សូមវាយសំណួររបស់អ្នក។")
+    return chat_service.text_chat(
+        req.message,
+        history=[turn.model_dump() for turn in req.history],
+        language=req.language,
+        diagnosis=get_current_diagnosis(),
+        speak=req.speak,
+    )
+
+
+@app.post("/api/ai/chat/voice")
+async def ai_chat_voice(
+    file: UploadFile = File(...),
+    history: str = Form("[]"),
+    language: str = Form("auto"),
+    speak: bool = Form(True),
+) -> dict[str, Any]:
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="មិនមានសំឡេងទេ។ សូមថតម្ដងទៀត។")
+    if len(data) > MAX_VOICE_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="សារជាសំឡេងវែងពេក។ សូមថតឱ្យខ្លីជាងនេះ។")
+    try:
+        turns = json.loads(history or "[]")
+    except ValueError:
+        turns = []
+    if not isinstance(turns, list):
+        turns = []
+    return await asyncio.to_thread(
+        chat_service.voice_chat,
+        data,
+        file.filename or "voice.webm",
+        turns,
+        language,
+        get_current_diagnosis(),
+        speak,
+    )
+
+
+@app.post("/api/ai/tts")
+def ai_tts(req: TtsRequest) -> dict[str, Any]:
+    if not req.text.strip():
+        raise HTTPException(status_code=400, detail="មិនមានអត្ថបទសម្រាប់អានទេ។")
+    try:
+        result = chat_service.tts.synthesize(req.text, req.language)
+    except TtsUnavailable:
+        raise HTTPException(status_code=503, detail=TTS_UNAVAILABLE_KH)
+    return {key: result[key] for key in ("audio_url", "voice", "language", "cached")}
+
+
+app.mount("/api/ai/audio", StaticFiles(directory=str(AUDIO_DIR)), name="ai_audio")
 
 
 # ── Static Mobile-First Dashboard (React build preferred, fallback to web/) ──
