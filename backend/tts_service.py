@@ -8,6 +8,7 @@ import logging
 import os
 import shutil
 import subprocess
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -23,11 +24,13 @@ AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 AUDIO_URL_PREFIX = "/api/ai/audio/"
 
 EDGE_TIMEOUT_S = 20
+# Pauses between edge-tts attempts (3 attempts in total): the service rate-limits bursts with HTTP 429.
+EDGE_RETRY_DELAYS_S = (1.0, 3.0)
 FFMPEG_TIMEOUT_S = 30
 HOMEBREW_FFMPEG = Path("/opt/homebrew/bin/ffmpeg")
 _SUPPORTED_PROVIDERS = ("edge", "none")
 
-TTS_UNAVAILABLE_KH = "មិនអាចបង្កើតសំឡេងបានទេនៅពេលនេះ។ សូមព្យាយាមម្ដងទៀតនៅពេលមានអ៊ីនធឺណិត។"
+TTS_UNAVAILABLE_KH = "សេវាសំឡេងមិនទាន់ឆ្លើយតបទេ។ សូមចុច «ស្ដាប់» ម្ដងទៀតបន្តិចទៀត។"
 
 
 class TtsUnavailable(Exception):
@@ -65,18 +68,29 @@ class TtsService:
         if self.provider != "edge":
             raise TtsUnavailable("provider_disabled")
 
-        tmp = path.with_name(f"{path.stem}.{uuid.uuid4().hex[:8]}.tmp")
-        try:
-            self._edge_save(text, voice, tmp)
-            if not tmp.exists() or tmp.stat().st_size == 0:
-                raise RuntimeError("edge-tts produced no audio")
-            os.replace(tmp, path)
-        except Exception as exc:
-            tmp.unlink(missing_ok=True)
-            status = getattr(exc, "status", None)
-            logger.warning("TTS synthesis failed (%s%s).", type(exc).__name__, f" {status}" if status else "")
-            raise TtsUnavailable("synthesis_failed") from exc
-        return {**result, "cached": False}
+        delays = tuple(EDGE_RETRY_DELAYS_S)
+        attempts = len(delays) + 1
+        for attempt in range(1, attempts + 1):
+            tmp = path.with_name(f"{path.stem}.{uuid.uuid4().hex[:8]}.tmp")
+            try:
+                self._edge_save(text, voice, tmp)
+                if not tmp.exists() or tmp.stat().st_size == 0:
+                    raise RuntimeError("edge-tts produced no audio")
+                os.replace(tmp, path)
+                return {**result, "cached": False}
+            except Exception as exc:
+                status = getattr(exc, "status", None)
+                detail = f"{type(exc).__name__}{f' {status}' if status else ''}"
+                # A timeout usually means no internet: retrying would only slow the offline answer down.
+                if isinstance(exc, TimeoutError) or attempt == attempts:
+                    logger.warning("TTS synthesis failed (%s).", detail)
+                    raise TtsUnavailable("synthesis_failed") from exc
+                logger.info("TTS attempt %d failed (%s); retrying.", attempt, detail)
+            finally:
+                if tmp.exists():
+                    tmp.unlink(missing_ok=True)
+            time.sleep(delays[attempt - 1])
+        raise TtsUnavailable("synthesis_failed")  # unreachable: the loop returns or raises
 
     def _edge_save(self, text: str, voice: str, out_path: Path) -> None:
         """edge-tts is async; run it on a fresh loop (in a worker thread if this thread already has one)."""

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import threading
 import time
 from typing import Any
@@ -33,6 +34,20 @@ _AUDIO_MIME = {
     "mp3": "audio/mpeg",
     "wav": "audio/wav",
 }
+
+
+_SENTENCE_END_RE = re.compile(r"[។៕!?\n]|(?<!\d)\.")
+_TRAILING_LIST_MARKER_RE = re.compile(r"\s*\d+[.)]?\s*$")
+
+
+def trim_to_last_sentence(text: str) -> str:
+    """Cut a reply that hit max_new_tokens back to its last complete sentence ("" if there is none).
+    Sentence ends: ។ ៕ ! ? newline, or a "." not preceded by a digit (so "1." list markers do not count)."""
+    ends = [m.end() for m in _SENTENCE_END_RE.finditer(text or "")]
+    if not ends:
+        return ""
+    cut = text[: ends[-1]].rstrip()
+    return _TRAILING_LIST_MARKER_RE.sub("", cut).strip()
 
 
 class AiUnavailable(Exception):
@@ -217,7 +232,11 @@ class AiClient:
             raise AiUnavailable("bad_request")
         data = self._json(resp)
         self._mark_online()
-        return str(data.get("reply") or "").strip()
+        reply = str(data.get("reply") or "").strip()
+        if data.get("finish_reason") == "length":
+            reply = trim_to_last_sentence(reply)
+            logger.info("LLM reply reached max_new_tokens; trimmed to the last complete sentence.")
+        return reply
 
     def _json(self, resp: requests.Response) -> dict[str, Any]:
         try:

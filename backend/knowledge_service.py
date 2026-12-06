@@ -36,6 +36,18 @@ KM_NO_ENTRY = "សូមស្កេនស្លឹកស្រូវជាម�
 EN_NO_ENTRY = "Please scan a rice leaf first or ask about a specific disease. The knowledge base covers: {names}."
 
 
+# Spaces between two Khmer characters (the first not a sentence/section mark): Khmer writes words together,
+# but the ASR model puts a space between every word.
+_KHMER_INNER_SPACE_RE = re.compile(
+    r"(?<=[\u1780-\u17D3\u17D8-\u17FF\u19E0-\u19FF])[ \u00a0\u200b]+(?=[\u1780-\u17FF\u19E0-\u19FF])"
+)
+
+
+def normalize_khmer_spacing(text: str) -> str:
+    """Remove spaces between Khmer words (kept after ។ ៕ ៖ ៗ and next to non-Khmer text)."""
+    return _KHMER_INNER_SPACE_RE.sub("", text or "")
+
+
 def contains_khmer(text: str) -> bool:
     return bool(_KHMER_RE.search(text or ""))
 

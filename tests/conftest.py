@@ -73,6 +73,7 @@ class FakeAiServer:
         self.mode = "online"  # online | offline | unauthorized
         self.calls: list[dict] = []
         self.chat_reply: str | None = None  # None -> reply in the language of the last user message
+        self.finish_reason = "stop"
         self.asr_result = {"text": "តើខ្ញុំគួរធ្វើអ្វី?", "language": "km", "language_probability": 0.97, "duration_s": 2.1}
 
     def paths(self, path: str) -> list[dict]:
@@ -92,7 +93,7 @@ class FakeAiServer:
             return FakeResponse(200, {
                 "ok": True, "ready": True, "device": "cuda",
                 "asr_model": "seanghay/whisper-small-khmer-v2", "lid_model": "openai/whisper-small",
-                "llm_model": "SeaLLMs/SeaLLMs-v3-1.5B-Chat",
+                "llm_model": "SeaLLMs/SeaLLMs-v3-7B-Chat",
             })
         if method == "POST" and path == "/asr":
             return FakeResponse(200, dict(self.asr_result))
@@ -103,7 +104,7 @@ class FakeAiServer:
 
                 last_user = [m for m in kwargs["json"]["messages"] if m["role"] == "user"][-1]["content"]
                 reply = FAKE_KM_REPLY if detect_language(last_user) == "km" else FAKE_EN_REPLY
-            return FakeResponse(200, {"reply": reply, "elapsed_ms": 5})
+            return FakeResponse(200, {"reply": reply, "finish_reason": self.finish_reason, "elapsed_ms": 5})
         return FakeResponse(404, {"detail": "not found"})
 
     def get(self, url, **kwargs):
@@ -138,14 +139,17 @@ def fake_tts(tmp_path, monkeypatch):
     import backend.tts_service as tts_mod
 
     state = SimpleNamespace(
-        audio_dir=tmp_path / "audio_clips", edge_calls=[], ffmpeg_calls=[], edge_fail=False, ffmpeg_fail=False
+        audio_dir=tmp_path / "audio_clips", edge_calls=[], ffmpeg_calls=[], edge_fail=False, ffmpeg_fail=False,
+        edge_fail_times=0, edge_exc=None,
     )
     state.audio_dir.mkdir()
 
     def fake_edge_save(self, text, voice, out_path):
         state.edge_calls.append((text, voice))
-        if state.edge_fail:
-            raise RuntimeError("edge-tts 429 Too Many Requests")
+        if state.edge_fail or state.edge_fail_times > 0:
+            if state.edge_fail_times > 0:
+                state.edge_fail_times -= 1
+            raise state.edge_exc or RuntimeError("edge-tts 429 Too Many Requests")
         Path(out_path).write_bytes(b"ID3fake")
 
     def fake_run_ffmpeg(self, args):
@@ -155,6 +159,7 @@ def fake_tts(tmp_path, monkeypatch):
         Path(args[-1]).write_bytes(b"OggS")
 
     monkeypatch.setattr(tts_mod, "AUDIO_DIR", state.audio_dir)
+    monkeypatch.setattr(tts_mod, "EDGE_RETRY_DELAYS_S", (0.0, 0.0))
     monkeypatch.setattr(tts_mod.TtsService, "_edge_save", fake_edge_save)
     monkeypatch.setattr(tts_mod.TtsService, "_run_ffmpeg", fake_run_ffmpeg)
     monkeypatch.setenv("FFMPEG_PATH", "/fake/ffmpeg")

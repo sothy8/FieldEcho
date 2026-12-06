@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+
+import pytest
 
 from conftest import FAKE_EN_REPLY, FAKE_KM_REPLY
 
@@ -148,3 +151,75 @@ def test_to_telegram_voice_returns_none_when_ffmpeg_fails(fake_tts):
     mp3 = service.synthesize("Hello", "en")["path"]
     assert service.to_telegram_voice(mp3) is None
     assert not mp3.with_suffix(".ogg").exists()
+
+
+# ── TTS retries (edge-tts rate limits bursts with HTTP 429) ──────────────────
+def test_tts_retries_transient_failure(chat_app):
+    chat_app.tts.edge_fail_times = 2
+    resp = chat_app.client.post("/api/ai/tts", json={"text": "សួស្ដី"})
+    assert resp.status_code == 200
+    assert len(chat_app.tts.edge_calls) == 3
+    name = resp.json()["audio_url"].rsplit("/", 1)[-1]
+    assert (chat_app.tts.audio_dir / name).exists()
+    assert list(chat_app.tts.audio_dir.glob("*.tmp")) == []
+
+
+def test_tts_failure_retries_three_times(chat_app):
+    chat_app.tts.edge_fail = True
+    assert chat_app.client.post("/api/ai/tts", json={"text": "សួស្ដី"}).status_code == 503
+    assert len(chat_app.tts.edge_calls) == 3
+
+
+def test_tts_does_not_retry_timeout(chat_app):
+    chat_app.tts.edge_fail = True
+    chat_app.tts.edge_exc = TimeoutError()
+    assert chat_app.client.post("/api/ai/tts", json={"text": "សួស្ដី"}).status_code == 503
+    assert len(chat_app.tts.edge_calls) == 1
+
+
+def test_tts_interrupt_leaves_no_temp_file(fake_tts):
+    def interrupted(self, text, voice, out_path):
+        Path(out_path).write_bytes(b"ID3partial")
+        raise KeyboardInterrupt()
+
+    import backend.tts_service as tts_mod
+    original = tts_mod.TtsService._edge_save
+    tts_mod.TtsService._edge_save = interrupted
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            TtsService().synthesize("សួស្ដី", "km")
+    finally:
+        tts_mod.TtsService._edge_save = original
+    assert list(fake_tts.audio_dir.iterdir()) == []
+
+
+def test_voice_chat_tts_recovers_after_429(chat_app):
+    chat_app.tts.edge_fail_times = 1
+    data = _post_voice(chat_app).json()
+    assert data["audio_url"].startswith("/api/ai/audio/")
+
+
+def test_voice_transcript_spaces_are_removed_and_voice_note_sent(chat_app):
+    from backend.chat_service import KM_VOICE_NOTE
+    from backend.knowledge_service import normalize_khmer_spacing
+
+    reported = "តើ ខ្ញុំ ត្រូវ ធ្វើ ដូច បណ្ដិច ដើម្បីឱ្យ ដំណាំ របស់ ខ្ញុំ មាន ភាពល្អ ប្រសើរ ឡើងវិញ"
+    chat_app.ai.asr_result = {"text": reported, "language": "km", "language_probability": 0.95, "duration_s": 4.0}
+    chat_app.set_diagnosis("bacterial_leaf_blight", 0.74)
+    data = _post_voice(chat_app).json()
+    expected = normalize_khmer_spacing(reported)
+    assert " " not in expected
+    assert data["transcript"] == expected
+    assert data["disease_id"] == "bacterial_leaf_blight"
+    call = chat_app.ai.paths("/chat")[-1]["json"]
+    assert call["messages"][-1] == {"role": "user", "content": expected}
+    system = call["messages"][0]["content"]
+    assert KM_VOICE_NOTE in system
+    assert chat_app.service.kb.get("bacterial_leaf_blight")["treatment_steps_kh"][0] in system
+    assert call["max_new_tokens"] == 512
+
+
+def test_typed_question_has_no_voice_note(chat_app):
+    from backend.chat_service import KM_VOICE_NOTE
+    chat_app.client.post("/api/ai/chat", json={"message": "តើខ្ញុំគួរធ្វើអ្វី?"})
+    assert KM_VOICE_NOTE not in chat_app.ai.paths("/chat")[-1]["json"]["messages"][0]["content"]

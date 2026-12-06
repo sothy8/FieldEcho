@@ -10,6 +10,7 @@ from backend.knowledge_service import (
     KnowledgeService,
     contains_khmer,
     detect_language,
+    normalize_khmer_spacing,
 )
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -73,12 +74,21 @@ def test_search_by_keywords(kb, question, disease_id):
 
 def test_search_no_hit(kb):
     assert kb.search("hello there") is None
+    assert kb.search("") is None
 
 
-@pytest.mark.parametrize("question", ["តើវីរុសអ្វីខ្លះធ្វើឱ្យស្រូវឈឺ?", "ស្លឹកចង្អៀត", "ស្លឹករលាកដោយថ្ងៃ"])
+@pytest.mark.parametrize(
+    "question",
+    [
+        "តើវីរុសអ្វីខ្លះធ្វើឱ្យស្រូវឈឺ?",
+        "ស្លឹកចង្អៀត",
+        "ស្លឹករលាកដោយថ្ងៃ",
+        "តើដំបៅស្លឹកនេះធ្ងន់ធ្ងរទេ?",
+        "ខ្នងស្លឹកមានចំណុចពណ៌ត្នោត",
+    ],
+)
 def test_generic_khmer_words_are_not_keywords(kb, question):
     assert kb.search(question) is None
-    assert kb.search("") is None
 
 
 @pytest.mark.parametrize(
@@ -120,3 +130,19 @@ def test_facts_text_language(kb):
     en = kb.facts_text(entry, "en")
     assert entry["symptoms"] in en and entry["symptoms_kh"] not in en
     assert len(kb.all_names("km")) == 12
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("តើ ខ្ញុំ ត្រូវ ធ្វើ", "តើខ្ញុំត្រូវធ្វើ"),
+        ("blast ព្យាបាល", "blast ព្យាបាល"),
+        ("ល្អ។ ដើម្បី", "ល្អ។ ដើម្បី"),
+        ("ខាងក្រោម៖ ១", "ខាងក្រោម៖ ១"),
+        ("ក\u200bខ\u00a0គ", "កខគ"),
+        ("What is blast?", "What is blast?"),
+        ("", ""),
+    ],
+)
+def test_normalize_khmer_spacing(text, expected):
+    assert normalize_khmer_spacing(text) == expected

@@ -359,3 +359,13 @@ def test_lifespan_starts_and_stops_bot_when_chat_enabled(monkeypatch):
     with TestClient(backend.app.app):
         assert events == ["start"]
     assert events == ["start", "stop"]
+
+
+def test_khmer_greeting_gets_helpful_reply_without_llm(bot):
+    from backend.knowledge_service import KnowledgeService
+    bot.bot.handle_update(_update(text="ជំរាបសួរ"))
+    text = bot.tg.sent("sendMessage")[-1]["json"]["text"]
+    assert KnowledgeService().get("rice_blast")["disease_name_kh"] in text
+    assert not text.startswith("ជំរាបសួរ:")
+    assert bot.ai.paths("/chat") == []
+    assert bot.tg.sent("sendVoice")

@@ -60,5 +60,4 @@ coverage/
 backend/telegram_config.json
 backend/queued_alerts/
 # generated TTS audio cache
-backend/audio_clips/*.mp3
-backend/audio_clips/*.ogg
+backend/audio_clips/
