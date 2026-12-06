@@ -21,6 +21,7 @@ from backend.chat_service import ChatService
 from backend.drone_service import DroneService
 from backend.knowledge_service import KnowledgeService
 from backend.model_service import RiceDiseaseModelService
+from backend.telegram_chat_service import TelegramChatBot
 from backend.telegram_service import TelegramAlertService
 from backend.tts_service import AUDIO_DIR, TTS_UNAVAILABLE_KH, TtsService, TtsUnavailable
 
@@ -48,8 +49,11 @@ async def lifespan(_app: FastAPI):
     global _app_loop
     _app_loop = asyncio.get_running_loop()
     _shutdown_event.clear()
+    if telegram_service.chat_enabled:
+        telegram_chat_bot.start()
     yield
     _shutdown_event.set()
+    telegram_chat_bot.stop()
 
 
 app = FastAPI(
@@ -80,6 +84,9 @@ _last_analysis_meta: dict[str, Any] | None = None
 def get_current_diagnosis() -> dict[str, Any] | None:
     """Latest leaf analysis result (grounding context for the AI chat), or None before the first scan."""
     return _last_analysis_meta
+
+
+telegram_chat_bot = TelegramChatBot(telegram_service, chat_service, tts_service, get_current_diagnosis)
 
 
 class DroneConfigRequest(BaseModel):
