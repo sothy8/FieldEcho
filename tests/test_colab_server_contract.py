@@ -298,11 +298,11 @@ def test_notebook_code_cells_compile():
         compile(src, f"cell{i}", "exec")
 
 
-def test_notebook_uses_7b_4bit():
+def test_notebook_uses_small_fast_llm():
     cells = [c.source for c in _notebook().cells if c.cell_type == "code"]
     config = next(src for src in cells if src.startswith("# 5. Configuration"))
-    assert 'LLM_MODEL = "SeaLLMs/SeaLLMs-v3-7B-Chat"' in config
-    assert "LLM_LOAD_IN_4BIT = True" in config
+    assert 'LLM_MODEL = "SeaLLMs/SeaLLMs-v3-1.5B-Chat"' in config
+    assert "LLM_LOAD_IN_4BIT = False" in config
     assert "FIELDECHO_LLM_4BIT" in config
     server = _server_source()
     assert "BitsAndBytesConfig" in server

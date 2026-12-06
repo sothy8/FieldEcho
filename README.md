@@ -63,7 +63,7 @@ Models on Colab:
 |---|---|
 | Khmer speech recognition | `seanghay/whisper-small-khmer-v2` |
 | Khmer or English detection, English speech recognition | `openai/whisper-small` |
-| Chat | `SeaLLMs/SeaLLMs-v3-7B-Chat` (4-bit) |
+| Chat | `SeaLLMs/SeaLLMs-v3-1.5B-Chat` (fp16, fast; the 7B 4-bit model is an option for better Khmer) |
 | Speech output (laptop) | edge-tts `km-KH-SreymomNeural`, `en-US-JennyNeural` |
 
 Language rule: a typed question that contains Khmer script, or has no Latin letters, is answered in Khmer; a question in Latin letters only is answered in English. For voice, the language detected by Whisper is used (English only when it is at least 60% sure). The `EN` / `ខ្មែរ` button in the app switches the UI language.
@@ -74,7 +74,7 @@ If Colab is not reachable, the app and Telegram show "AI offline" and answer fro
 
 ## Demo run steps
 
-1. **Start the Colab AI server.** Open [`notebooks/fieldecho_ai_server_colab.ipynb`](notebooks/fieldecho_ai_server_colab.ipynb) in Colab (File → Upload notebook, or the GitHub link once the repository is public). Runtime → Change runtime type → **T4 GPU**, then Runtime → **Run all**. The first run downloads about 17 GB of models (10–15 minutes). If the chat is too slow (the self-test in cell 10 warns above 80 s) or runs out of memory, set `LLM_MODEL = "SeaLLMs/SeaLLMs-v3-1.5B-Chat"` and `LLM_LOAD_IN_4BIT = False` in the `# 5. Configuration` cell, then Runtime → **Restart session** and **Run all**.
+1. **Start the Colab AI server.** Open [`notebooks/fieldecho_ai_server_colab.ipynb`](notebooks/fieldecho_ai_server_colab.ipynb) in Colab (File → Upload notebook, or the GitHub link once the repository is public). Runtime → Change runtime type → **T4 GPU**, then Runtime → **Run all**. The first run downloads about 5 GB of models. For better Khmer answers at a slower speed (about 35–40 s per answer), set `LLM_MODEL = "SeaLLMs/SeaLLMs-v3-7B-Chat"` and `LLM_LOAD_IN_4BIT = True` in the `# 5. Configuration` cell (about 17 GB download), then Runtime → **Restart session** and **Run all**.
 2. **Paste the URL and secret into `.env`.** If you have no `.env` yet, copy `.env.example` to `.env`. Cell 9 of the notebook prints two lines; put them in `.env`:
    ```
    AI_SERVER_URL=https://<random-name>.trycloudflare.com
