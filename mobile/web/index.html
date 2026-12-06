@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FieldEcho — Drone Rice Leaf Diagnostics</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">FE</div>
+      <div>
+        <div class="brand-title">FieldEcho</div>
+        <div class="brand-sub">E88 Pro Drone • Rice Leaf AI</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="statusPill" class="status-pill demo">
+        <span class="dot"></span>
+        <span id="statusText">DEMO MODE</span>
+      </span>
+      <button id="openDroneModalBtn" class="btn btn-ghost btn-sm">Drone Setup</button>
+      <button id="openTelegramModalBtn" class="btn btn-ghost btn-sm">
+        Telegram <span id="queueBadge" class="badge hidden">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <!-- LEFT: DRONE FPV + INTERACTIVE CROPPER + CONTROLLER -->
+    <section class="panel fpv-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Drone Camera &amp; Leaf Cropper</h2>
+          <p id="videoSourceLabel" class="muted">Demo Paddy Field Feed</p>
+        </div>
+        <div class="hud-chips">
+          <span class="chip">ALT <strong id="hudAlt">0.0m</strong></span>
+          <span class="chip">BAT <strong id="hudBat">94%</strong></span>
+          <span class="chip">PKT <strong id="hudPkt">0</strong></span>
+        </div>
+      </div>
+
+      <div id="viewportWrap" class="viewport-wrap">
+        <img id="droneStream" src="/api/drone/stream" alt="Drone Camera Feed" draggable="false" />
+        <div id="cropBox" class="crop-box" title="Drag to move, drag corner to resize">
+          <span class="crop-label">LEAF CROP</span>
+          <div id="cropHandle" class="crop-handle"></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <select id="demoSampleSelect" class="input input-sm" title="Select Demo Sample">
+          <option value="">Loading demo samples...</option>
+        </select>
+
+        <label class="btn btn-secondary btn-sm file-btn">
+          Camera / Photo
+          <input id="photoUploadInput" type="file" accept="image/*" capture="environment" hidden />
+        </label>
+
+        <button id="resetCropBtn" class="btn btn-ghost btn-sm">Reset Crop</button>
+        <button id="analyzeBtn" class="btn btn-primary btn-sm">Analyze Crop</button>
+      </div>
+
+      <!-- FLIGHT CONTROLLER -->
+      <div class="controller-card">
+        <div class="controller-header">
+          <span class="controller-title">E88 Pro Flight Controller</span>
+          <div class="cmd-buttons">
+            <button data-cmd="takeoff" class="btn btn-success btn-xs">Takeoff</button>
+            <button data-cmd="land" class="btn btn-secondary btn-xs">Land</button>
+            <button data-cmd="calibrate" class="btn btn-ghost btn-xs">Calibrate</button>
+            <button data-cmd="emergency_stop" class="btn btn-danger btn-xs">STOP</button>
+          </div>
+        </div>
+
+        <div class="joysticks-row">
+          <div class="joystick-group">
+            <div id="stickLeft" class="joystick-pad" data-stick="left">
+              <div class="joystick-crosshair"></div>
+              <div class="joystick-knob"></div>
+            </div>
+            <div class="joystick-caption">Throttle / Yaw <span id="leftReadout">0, 0</span></div>
+          </div>
+
+          <div class="joystick-group">
+            <div id="stickRight" class="joystick-pad" data-stick="right">
+              <div class="joystick-crosshair"></div>
+              <div class="joystick-knob"></div>
+            </div>
+            <div class="joystick-caption">Pitch / Roll <span id="rightReadout">0, 0</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: CROPPED LEAF + DISEASE ANALYSIS + TELEGRAM ALERT -->
+    <section class="panel analysis-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Disease Analysis &amp; Alerts</h2>
+          <p class="muted">EfficientNet-B0 TFLite (FP16)</p>
+        </div>
+        <span id="inferenceTimeChip" class="chip hidden">0 ms</span>
+      </div>
+
+      <div class="crop-preview-row">
+        <div class="crop-thumb-box">
+          <img id="croppedPreview" class="hidden" alt="Cropped Rice Leaf" />
+          <div id="croppedPlaceholder" class="placeholder-text">
+            Position the green crop box over a rice leaf and tap <strong>Analyze Crop</strong>.
+          </div>
+        </div>
+        <div class="diagnosis-summary">
+          <div class="diag-label-row">
+            <span id="diagBadge" class="severity-badge neutral">Awaiting Scan</span>
+            <span id="diagConfidence" class="diag-conf">--%</span>
+          </div>
+          <h3 id="diagTitle" class="diag-title">No leaf analyzed yet</h3>
+          <p id="diagSummary" class="muted">
+            Supports Bacterial Blight, Blast, Brown Spot, and Tungro. Low-confidence scans (&lt;60%) are flagged as Uncertain.
+          </p>
+        </div>
+      </div>
+
+      <div class="probs-card">
+        <div class="section-subtitle">Class Probabilities</div>
+        <div id="probsList" class="probs-list">
+          <div class="prob-row"><span>Bacterialblight</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span>0%</span></div>
+          <div class="prob-row"><span>Blast</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span>0%</span></div>
+          <div class="prob-row"><span>Brownspot</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span>0%</span></div>
+          <div class="prob-row"><span>Tungro</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span>0%</span></div>
+        </div>
+      </div>
+
+      <div id="advisoryBox" class="advisory-box">
+        <div class="section-subtitle">Recommended Action</div>
+        <p id="diagAction" class="advisory-text">Run an analysis to view field recommendations.</p>
+      </div>
+
+      <div class="telegram-card">
+        <div class="section-subtitle">Telegram Alert Dispatch</div>
+        <div class="telegram-row">
+          <input id="fieldNoteInput" type="text" class="input" placeholder="Optional field note (e.g. Plot A - North)" />
+          <button id="sendTelegramBtn" class="btn btn-primary" disabled>Send to Telegram</button>
+        </div>
+        <div class="telegram-footer">
+          <span id="telegramStatusMsg" class="muted">Configure @BotFather token &amp; chat ID in Telegram settings.</span>
+          <button id="flushQueueBtn" class="btn btn-ghost btn-xs hidden">Flush Queued Alerts</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DRONE SETUP MODAL -->
+  <div id="droneModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>E88 Pro (B09H2626X4) Connection</h3>
+        <button class="btn btn-ghost btn-xs close-modal" data-close="droneModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-banner">
+          <strong>Honest Setup Note:</strong> The E88 Pro has no official SDK. Connect your phone/Mac to its Wi-Fi hotspot (e.g. <code>FLOW-xxxxxx</code> or <code>WiFi_4K_xxxxxx</code>), then probe the connection below. Use <strong>Demo Mode</strong> anytime to present without flying.
+        </div>
+
+        <label class="field-label">Operating Mode</label>
+        <select id="droneModeSelect" class="input">
+          <option value="demo">Demo Simulation Mode (Dataset / Camera)</option>
+          <option value="live">Live E88 Pro Wi-Fi Mode (UDP + RTSP)</option>
+        </select>
+
+        <label class="field-label">Firmware Preset</label>
+        <select id="dronePresetSelect" class="input">
+          <option value="e88_wifi_uav">E88 Pro / WiFi UAV (192.168.1.1:8800)</option>
+          <option value="e88_legacy">E88 / E58 Variant (192.168.0.1:8090)</option>
+          <option value="e88_custom">Custom IP / Port</option>
+        </select>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Drone IP</label>
+            <input id="droneIpInput" class="input" value="192.168.1.1" />
+          </div>
+          <div>
+            <label class="field-label">UDP Control Port</label>
+            <input id="dronePortInput" type="number" class="input" value="8800" />
+          </div>
+        </div>
+
+        <label class="field-label">RTSP Video URL</label>
+        <input id="droneRtspInput" class="input" value="rtsp://192.168.1.1:7070/webcam" />
+
+        <div id="probeResultBox" class="probe-result hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="probeDroneBtn" class="btn btn-secondary">Probe Connection</button>
+        <button id="saveDroneBtn" class="btn btn-primary">Apply Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELEGRAM BOTFATHER MODAL -->
+  <div id="telegramModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Telegram Bot Setup (@BotFather)</h3>
+        <button class="btn btn-ghost btn-xs close-modal" data-close="telegramModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <details class="setup-guide" open>
+          <summary>How to create your Bot &amp; get Chat ID (3 steps)</summary>
+          <ol>
+            <li>Open Telegram, search <strong>@BotFather</strong>, send <code>/newbot</code>, name your bot (e.g. <em>FieldEcho Alert</em>), and copy the <strong>Bot Token</strong>.</li>
+            <li>Search your new bot by username and tap <strong>Start</strong> (send any message like <code>hi</code>).</li>
+            <li>Message <strong>@userinfobot</strong> on Telegram to get your numeric <strong>Chat ID</strong> (or use a group ID if alerting a team).</li>
+          </ol>
+        </details>
+
+        <label class="field-label">Bot Token</label>
+        <input id="tgTokenInput" type="password" class="input" placeholder="123456789:ABCdefGHIjklMNO..." />
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Chat ID</label>
+            <input id="tgChatInput" class="input" placeholder="e.g. 987654321" />
+          </div>
+          <div>
+            <label class="field-label">Confidence Threshold</label>
+            <input id="tgThresholdInput" type="number" step="0.05" min="0.1" max="0.99" class="input" value="0.60" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="tgAutoAlertInput" type="checkbox" />
+          <span>Auto-send Telegram alert whenever a disease is detected above threshold</span>
+        </label>
+
+        <div id="tgTestResultBox" class="probe-result hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="testTelegramBtn" class="btn btn-secondary">Save &amp; Test Bot</button>
+        <button id="saveTelegramBtn" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -55,3 +55,7 @@ coverage/
 
 # model
 /models
+
+# local runtime config & queued alerts
+backend/telegram_config.json
+backend/queued_alerts/
