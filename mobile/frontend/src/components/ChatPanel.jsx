@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { useI18n } from "../i18n.jsx";
+import { assistantFromReply, buildHistory, canListen, userVoiceMessage } from "../chatMessages.js";
 
 // Fixed demo prompts (2 Khmer, 1 English); the AI replies in the language of the question.
 const SUGGESTED_QUESTIONS = [
@@ -8,7 +9,6 @@ const SUGGESTED_QUESTIONS = [
   "តើខ្ញុំគួរព្យាបាលជំងឺនេះយ៉ាងដូចម្ដេច?",
   "How can I prevent this disease?",
 ];
-const HISTORY_TURNS = 6;
 const MAX_RECORDING_MS = 60000;
 const RECORDING_FORMATS = [
   { mimeType: "audio/webm;codecs=opus", ext: "webm" },
@@ -20,23 +20,6 @@ function pickRecordingFormat() {
   if (typeof window.MediaRecorder === "undefined") return null;
   if (typeof window.MediaRecorder.isTypeSupported !== "function") return null;
   return RECORDING_FORMATS.find((f) => window.MediaRecorder.isTypeSupported(f.mimeType)) || null;
-}
-
-function buildHistory(messages) {
-  return messages
-    .filter((m) => !m.pending && !m.error && m.content)
-    .map((m) => ({ role: m.role, content: m.content }))
-    .slice(-HISTORY_TURNS);
-}
-
-function assistantFromReply(reply) {
-  return {
-    role: "assistant",
-    content: reply.reply || "",
-    notice: reply.notice || "",
-    audio_url: reply.audio_url || "",
-    language: reply.language || "km",
-  };
 }
 
 let nextMessageId = 1;
@@ -59,6 +42,7 @@ export default function ChatPanel({ open, onClose, analysis, aiHealth, onReply }
   const recorderRef = useRef(null);
   const timersRef = useRef({ tick: null, stop: null });
   const listRef = useRef(null);
+  const objectUrlsRef = useRef([]); // blob: URLs of the user's own recordings, revoked on unmount
 
   messagesRef.current = messages;
 
@@ -95,6 +79,8 @@ export default function ChatPanel({ open, onClose, analysis, aiHealth, onReply }
       stopRecording(true);
       clearRecordTimers();
       if (audioRef.current) audioRef.current.pause();
+      objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      objectUrlsRef.current = [];
     },
     []
   );
@@ -134,6 +120,7 @@ export default function ChatPanel({ open, onClose, analysis, aiHealth, onReply }
       return;
     }
     let url = msg.audio_url;
+    if (!url && msg.role === "user") return; // a user bubble only replays its own recording, never TTS
     updateMessage(msg.id, { audioError: "" });
     if (!url) {
       setLoadingAudioId(msg.id);
@@ -186,9 +173,11 @@ export default function ChatPanel({ open, onClose, analysis, aiHealth, onReply }
     const history = buildHistory(messagesRef.current);
     const userId = newId();
     const pendingId = newId();
+    const audioUrl = URL.createObjectURL(blob);
+    objectUrlsRef.current.push(audioUrl);
     setMessages((list) => [
       ...list,
-      { id: userId, role: "user", voice: true, content: "", pending: true },
+      userVoiceMessage(userId, audioUrl),
       { id: pendingId, role: "assistant", voice: true, content: "", pending: true },
     ]);
     setBusy(true);
@@ -315,7 +304,18 @@ export default function ChatPanel({ open, onClose, analysis, aiHealth, onReply }
           {messages.map((m) =>
             m.role === "user" ? (
               <div key={m.id} className="chat-bubble user">
-                {m.voice ? `🎤 ${m.content || t("chat.voiceMessage")}` : m.content}
+                <div className="chat-text">{m.voice ? `🎤 ${m.content || t("chat.voiceMessage")}` : m.content}</div>
+                {canListen(m) && (
+                  <div className="chat-bubble-actions">
+                    <button
+                      className={`chat-listen-btn ${playingId === m.id ? "playing" : ""}`}
+                      onClick={() => handleListen(m)}
+                    >
+                      {playingId === m.id ? `❚❚ ${t("chat.pause")}` : `▶ ${t("chat.listen")}`}
+                    </button>
+                    {m.audioError && <span className="chat-audio-error">{m.audioError}</span>}
+                  </div>
+                )}
               </div>
             ) : (
               <div
@@ -329,7 +329,7 @@ export default function ChatPanel({ open, onClose, analysis, aiHealth, onReply }
                   <>
                     <div className="chat-text">{m.content}</div>
                     {m.notice && <div className="chat-notice">{m.notice}</div>}
-                    {!m.error && m.content && (
+                    {canListen(m) && (
                       <div className="chat-bubble-actions">
                         <button
                           className={`chat-listen-btn ${playingId === m.id ? "playing" : ""}`}
