@@ -16,6 +16,10 @@ BACKEND_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = BACKEND_DIR / "telegram_config.json"
 QUEUE_DIR = BACKEND_DIR / "queued_alerts"
 
+# Khmer caption text (machine-drafted, pending native-speaker review)
+KH_CAPTION_TITLE = "ការជូនដំណឹងស្លឹកស្រូវ FieldEcho"
+KH_CAPTION_CHAT_INVITE = "💬 អ្នកអាចសួរ AI នៅទីនេះ ដោយផ្ញើសារជាអក្សរ ឬសារជាសំឡេង។"
+
 
 class TelegramAlertService:
     """Sends rice leaf disease alerts (photo + caption) to a Telegram bot."""
@@ -29,6 +33,8 @@ class TelegramAlertService:
             "auto_alert": os.getenv("TELEGRAM_AUTO_ALERT", "false").strip().lower() in ("1", "true", "yes"),
             "min_confidence": float(os.getenv("TELEGRAM_MIN_CONFIDENCE", "0.60")),
         }
+        self.alert_language = os.getenv("TELEGRAM_ALERT_LANGUAGE", "km").strip().lower() or "km"
+        self.chat_enabled = os.getenv("TELEGRAM_CHAT_ENABLED", "true").strip().lower() in ("1", "true", "yes")
         self._load_config()
 
     def _load_config(self) -> None:
@@ -80,9 +86,11 @@ class TelegramAlertService:
                 json={
                     "chat_id": chat_id,
                     "text": (
-                        "<b>FieldEcho Connected</b>\n"
+                        "<b>FieldEcho បានភ្ជាប់ដោយជោគជ័យ</b>\n"
                         f"Bot: @{bot_username}\n"
-                        f"Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+                        f"ពេលវេលា / Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+                        "រួចរាល់សម្រាប់ទទួលការជូនដំណឹងជំងឺស្លឹកស្រូវ។\n"
+                        "<b>FieldEcho Connected</b>\n"
                         "Ready to receive rice leaf disease alerts."
                     ),
                     "parse_mode": "HTML",
@@ -109,9 +117,27 @@ class TelegramAlertService:
         is_uncertain: bool,
         advisory: dict[str, str],
         note: str = "",
+        advisory_kh: dict[str, str] | None = None,
+        language: str = "km",
+        chat_enabled: bool = False,
     ) -> str:
         pct = f"{confidence * 100:.1f}%"
         status_icon = "⚠️" if not is_uncertain else "🔍"
+        if language == "km" and advisory_kh:
+            lines = [
+                f"{status_icon} <b>{KH_CAPTION_TITLE}</b>",
+                f"<b>រោគវិនិច្ឆ័យ៖</b> {advisory_kh.get('name', label)} ({label}) {pct}",
+                f"<b>កម្រិតធ្ងន់ធ្ងរ៖</b> {advisory_kh.get('severity', 'មិនស្គាល់')}",
+                f"<b>សេចក្ដីសង្ខេប៖</b> {advisory_kh.get('summary', '')}",
+                f"<b>វិធានការ៖</b> {advisory_kh.get('action', '')}",
+                f"<b>ពេលវេលា៖</b> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            ]
+            if note:
+                lines.append(f"<b>កំណត់ត្រាពីស្រែ៖</b> {note}")
+            if chat_enabled:
+                lines.append(KH_CAPTION_CHAT_INVITE)
+            return "\n".join(lines)
+
         lines = [
             f"{status_icon} <b>FieldEcho Rice Leaf Alert</b>",
             f"<b>Diagnosis:</b> {label} ({pct})",
@@ -132,13 +158,23 @@ class TelegramAlertService:
         is_uncertain: bool,
         advisory: dict[str, str],
         note: str = "",
+        advisory_kh: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         token = self.config.get("bot_token", "").strip()
         chat_id = str(self.config.get("chat_id", "")).strip()
         if not token or not chat_id:
             return {"ok": False, "status": "unconfigured", "error": "Telegram Bot Token or Chat ID is not configured."}
 
-        caption = self._build_caption(label, confidence, is_uncertain, advisory, note)
+        caption = self._build_caption(
+            label,
+            confidence,
+            is_uncertain,
+            advisory,
+            note,
+            advisory_kh=advisory_kh,
+            language=self.alert_language,
+            chat_enabled=self.chat_enabled,
+        )
         try:
             resp = requests.post(
                 f"https://api.telegram.org/bot{token}/sendPhoto",

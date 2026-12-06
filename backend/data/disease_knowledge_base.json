@@ -1,0 +1,631 @@
+[
+  {
+    "disease_id": "rice_blast",
+    "disease_name_en": "Rice Blast (Leaf Blast)",
+    "disease_name_kh": "ជំងឺប្លាស (ដំបៅស្លឹកស្រូវ)",
+    "pathogen_type": "Fungal — Magnaporthe oryzae (syn. Pyricularia oryzae)",
+    "affected_parts": [
+      "Leaves",
+      "Collar",
+      "Stem Nodes",
+      "Panicle Neck"
+    ],
+    "symptoms": "Elliptical or spindle-shaped leaf lesions with pointed ends, brown/reddish-brown borders and gray-to-ashy centers. Collar blast kills the entire leaf blade. Node blast produces blackish-brown bands weakening the stem. Neck blast rots the panicle base causing empty grains or whiteheads.",
+    "risk_level": "High",
+    "favorable_conditions": "High relative humidity (>90%), prolonged rain, cloudy skies, dew formation, cool temperatures (20–28°C), large day-night temperature swings, and excessive/late nitrogen fertilization.",
+    "treatment_steps_en": [
+      "Split nitrogen fertilizer into 2–3 smaller applications; avoid late or heavy doses that increase susceptibility.",
+      "Maintain flooded field conditions; avoid prolonged periods of low soil moisture especially at tillering and heading.",
+      "Apply silicon fertilizers (calcium silicate) on silicon-deficient soils; use only disease-free rice straw.",
+      "Consult your local agriculture officer for resistant varieties and systemic fungicides (triazoles or strobilurins), especially timed at the heading stage to protect against neck blast."
+    ],
+    "treatment_steps_kh": [
+      "បែងចែកការដាក់ជីអាសូត (អ៊ុយរ៉េ) ជា ២–៣ លើកតិចៗ; ជៀសវាងការដាក់ជីចំនួនច្រើននៅចុងរដូវ។",
+      "រក្សាទឹកក្នុងស្រែឱ្យបានជានិច្ច; ជៀសវាងការទុកឱ្យដីស្ងួតរយៈពេលយូរ ជាពិសេសនៅដំណាក់កាលចេញផ្កា។",
+      "បន្ថែមជីស៊ីលីកូន (calcium silicate) ប្រសិនបើដីខ្វះ; ប្រើចំបើងស្អាតគ្មានជំងឺ។",
+      "ពិគ្រោះជាមួយមន្ត្រីកសិកម្មមូលដ្ឋាន ដើម្បីជ្រើសរើសពូជធន់ និងប្រើថ្នាំ triazoles ឬ strobilurins ត្រឹមត្រូវ ជាពិសេសនៅដំណាក់កាលចេញកួរ។"
+    ],
+    "prevention": "Plant resistant varieties (e.g., IR64, KDML105-derived lines); avoid monoculture; rotate varieties; practice clean field sanitation between seasons.",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Rice Blast (knowledgebank.irri.org)",
+      "CABI PlantwisePlus — Magnaporthe oryzae",
+      "FAO Rice Production Guidelines"
+    ],
+    "audio_sample": "rice_blast_kh.mp3",
+    "symptoms_kh": "ស្នាមដំបៅរាងពងក្រពើ ឬរាងគ្រាប់ស្រងែ មានចុងស្រួច គែមពណ៌ត្នោត និងកណ្ដាលពណ៌ប្រផេះ លើស្លឹក។ ជំងឺអាចវាយប្រហារកស្លឹក ថ្នាំងដើម និងកកួរ ធ្វើឱ្យស្លឹកងាប់ ដើមខ្សោយ គ្រាប់ស្រូវទទេ ឬកួរស។",
+    "favorable_conditions_kh": "សំណើមខ្ពស់ (លើស ៩០%) ភ្លៀងយូរ មេឃស្រទំ ទឹកសន្សើម សីតុណ្ហភាពត្រជាក់ (២០–២៨°C) សីតុណ្ហភាពខុសគ្នាខ្លាំងរវាងថ្ងៃនិងយប់ និងការដាក់ជីអាសូតច្រើនពេក ឬយឺតពេក។",
+    "prevention_kh": "ដាំពូជធន់នឹងជំងឺ ផ្លាស់ប្ដូរពូជស្រូវ ជៀសវាងការដាំពូជតែមួយជាប់ៗគ្នា និងសម្អាតស្រែឱ្យស្អាតរវាងរដូវ។",
+    "risk_level_kh": "ខ្ពស់",
+    "keywords": [
+      "blast",
+      "rice blast",
+      "leaf blast",
+      "neck blast",
+      "magnaporthe",
+      "pyricularia",
+      "ប្លាស",
+      "ជំងឺប្លាស",
+      "ដំបៅស្លឹក"
+    ],
+    "kh_review_needed": [
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  },
+  {
+    "disease_id": "brown_spot",
+    "disease_name_en": "Brown Spot",
+    "disease_name_kh": "ជំងឺចំណុចត្នោតលើស្លឹក",
+    "pathogen_type": "Fungal — Bipolaris oryzae (syn. Helminthosporium oryzae)",
+    "affected_parts": [
+      "Seedlings (Coleoptiles)",
+      "Leaves",
+      "Glumes",
+      "Grains"
+    ],
+    "symptoms": "Circular to oval lesions on older leaves with a light brown to gray center and reddish-brown margin, often with a yellow halo. Heavy infection causes lesions to coalesce and kill large leaf areas. On grains, causes dark brown to black discoloration (pecky rice) and reduces kernel weight.",
+    "risk_level": "Medium",
+    "favorable_conditions": "Soils low in nutrients (especially potassium and silicon deficiency), poor drainage, prolonged drought stress, temperatures between 25–30°C, and relative humidity above 80%.",
+    "treatment_steps_en": [
+      "Improve soil fertility: apply balanced fertilizers including potassium and silicon (calcium silicate slag) before planting.",
+      "Maintain proper irrigation to prevent drought stress; improve field drainage where water stagnates.",
+      "Plant resistant varieties recommended by local agriculture offices.",
+      "Treat seeds before sowing: soak in cold water 8 hours then hot water 53–54°C for 10–12 minutes, or use approved fungicides (iprodione, propiconazole, azoxystrobin, carbendazim)."
+    ],
+    "treatment_steps_kh": [
+      "កែលម្អជីជាតិដីដោយដាក់ជីប៉ូតាស្យូម និងស៊ីលីកូន (calcium silicate slag) មុនពេលដំណាំ។",
+      "រក្សាការស្រោចស្រពទឹក; លូទឹកចេញក្នុងតំបន់ដែលទឹកជំនន់ជាប់ជានិច្ច។",
+      "ជ្រើសរើសពូជស្រូវធន់នឹងជំងឺ ដែលណែនាំដោយមន្ត្រីកសិកម្មមូលដ្ឋាន។",
+      "ត្រាំគ្រាប់ពូជក្នុងទឹកត្រជាក់ ៨ ម៉ោង រួចទឹកក្តៅ ៥៣–៥៤°C រយៈពេល ១០–១២ នាទី ឬប្រើថ្នាំ iprodione / azoxystrobin មុនពេលសាបព្រោះ។"
+    ],
+    "prevention": "Use certified, clean seed lots; maintain optimal soil fertility; avoid water stress throughout the growing season.",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Brown Spot (knowledgebank.irri.org)",
+      "CABI PlantwisePlus — Bipolaris oryzae"
+    ],
+    "audio_sample": "brown_spot_kh.mp3",
+    "symptoms_kh": "ស្នាមដំបៅរាងមូល ឬពងក្រពើ លើស្លឹកចាស់ កណ្ដាលពណ៌ត្នោតខ្ចី ឬប្រផេះ គែមពណ៌ត្នោតក្រហម ហើយច្រើនមានរង្វង់ពណ៌លឿងជុំវិញ។ ពេលឆ្លងធ្ងន់ ស្នាមភ្ជាប់គ្នា ធ្វើឱ្យស្លឹកងាប់។ លើគ្រាប់ស្រូវ ធ្វើឱ្យមានពណ៌ត្នោតខ្មៅ និងទម្ងន់គ្រាប់ថយចុះ។",
+    "favorable_conditions_kh": "ដីខ្វះជីជាតិ (ជាពិសេសខ្វះប៉ូតាស្យូម និងស៊ីលីកូន) ការបង្ហូរទឹកមិនល្អ ការរាំងស្ងួតយូរ សីតុណ្ហភាព ២៥–៣០°C និងសំណើមលើស ៨០%។",
+    "prevention_kh": "ប្រើគ្រាប់ពូជស្អាតដែលមានការបញ្ជាក់ រក្សាជីជាតិដីឱ្យល្អ និងជៀសវាងកង្វះទឹកពេញមួយរដូវដាំដុះ។",
+    "risk_level_kh": "មធ្យម",
+    "keywords": [
+      "brown spot",
+      "brown_spot",
+      "brownspot",
+      "bipolaris",
+      "helminthosporium",
+      "ចំណុចត្នោត",
+      "អុចត្នោត"
+    ],
+    "kh_review_needed": [
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  },
+  {
+    "disease_id": "bacterial_leaf_blight",
+    "disease_name_en": "Bacterial Leaf Blight",
+    "disease_name_kh": "ជំងឺក្រៀមស្លឹកបាក់តេរី",
+    "pathogen_type": "Bacterial — Xanthomonas oryzae pv. oryzae (Xoo)",
+    "affected_parts": [
+      "Seedlings (Kresek / Wilting)",
+      "Leaf Margins",
+      "Leaf Tips"
+    ],
+    "symptoms": "Water-soaked yellowish stripes appear near leaf margins and tips, lengthening and turning yellow-to-white before drying. Milky or opaque bacterial ooze droplets appear on young lesions in early morning or high humidity. Kresek phase (seedlings): leaves rapidly wilt, roll, turn grayish-green, and die.",
+    "risk_level": "High",
+    "favorable_conditions": "High humidity, heavy rain, strong winds or typhoons, continuous waterlogging, poorly drained soils, and excessive nitrogen fertilization.",
+    "treatment_steps_en": [
+      "Ensure good drainage in nurseries and fields; avoid keeping fields continuously waterlogged.",
+      "Apply nitrogen in balanced, split doses; avoid excessive or single heavy nitrogen applications.",
+      "Remove weed hosts, plow under rice stubble, ratoons, and volunteer seedlings; allow fallow fields to dry between seasons.",
+      "Plant genetically resistant varieties — the most cost-effective and reliable control strategy."
+    ],
+    "treatment_steps_kh": [
+      "បង្ហូរទឹកចេញឱ្យបានល្អ ក្នុងថ្នាលសំណាប និងស្រែ; ជៀសវាងការទុកទឹកលិចជាប់ជានិច្ច។",
+      "ដាក់ជីអាសូតតាមរបៀបតុល្យភាព; ជៀសវាងការដាក់ជីច្រើនម្តង។",
+      "ដកស្មៅ; ភ្ជួរចំបើង ឬស្រូវវ័យ; ហាលដីស្ងួតនៅចន្លោះរដូវ។",
+      "ដាំពូជស្រូវធន់នឹងជំងឺ Xanthomonas — ជាវិធីប្រកបដោយប្រសិទ្ធភាព និងចំណេញបំផុត។"
+    ],
+    "prevention": "Use resistant varieties with Xa genes (Xa21, Xa4, etc.); practice field hygiene; avoid overhead irrigation during heading.",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Bacterial Blight (knowledgebank.irri.org)",
+      "CABI PlantwisePlus — Xanthomonas oryzae pv. oryzae",
+      "Cambodian MAFF Extension Bulletin on BLB"
+    ],
+    "audio_sample": "bacterial_leaf_blight_kh.mp3",
+    "symptoms_kh": "ឆ្នូតពណ៌លឿងស្រាំទឹក លេចឡើងនៅគែម និងចុងស្លឹក រួចលាតសន្ធឹង ប្រែជាពណ៌លឿងទៅស មុនពេលស្ងួត។ ពេលព្រឹក ឬសំណើមខ្ពស់ អាចឃើញតំណក់ទឹកបាក់តេរីពណ៌ស្រអាប់លើស្នាមថ្មី។ លើសំណាប (ដំណាក់កាល Kresek) ស្លឹកស្រពោនលឿន រមូរ ប្រែពណ៌បៃតងប្រផេះ ហើយងាប់។",
+    "favorable_conditions_kh": "សំណើមខ្ពស់ ភ្លៀងខ្លាំង ខ្យល់ខ្លាំង ឬព្យុះ ទឹកលិចជាប់ជានិច្ច ដីបង្ហូរទឹកមិនល្អ និងការដាក់ជីអាសូតច្រើនពេក។",
+    "prevention_kh": "ប្រើពូជធន់ដែលមានហ្សែន Xa (Xa21, Xa4 ។ល។) អនុវត្តអនាម័យស្រែ និងជៀសវាងការស្រោចទឹកពីលើ ក្នុងដំណាក់កាលចេញកួរ។",
+    "risk_level_kh": "ខ្ពស់",
+    "keywords": [
+      "bacterial leaf blight",
+      "bacterial blight",
+      "bacterialblight",
+      "bacterial_leaf_blight",
+      "xanthomonas oryzae pv. oryzae",
+      "kresek",
+      "ក្រៀមស្លឹក",
+      "ក្រៀមស្លឹកបាក់តេរី"
+    ],
+    "kh_review_needed": [
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  },
+  {
+    "disease_id": "sheath_blight",
+    "disease_name_en": "Sheath Blight",
+    "disease_name_kh": "ជំងឺប្លាសខ្នងស្លឹក (Sheath Blight)",
+    "pathogen_type": "Fungal — Rhizoctonia solani AG1-IA",
+    "affected_parts": [
+      "Leaf Sheaths",
+      "Leaves",
+      "Stem (Culm)"
+    ],
+    "symptoms": "Oval to irregular greenish-gray water-soaked lesions on the leaf sheaths near the waterline, with grayish-white centers and brown margins. Lesions enlarge and merge, climbing up the plant. Severely infected sheaths and leaves dry out. Sclerotia (hard, brown, mustard-seed-sized fungal bodies) form on infected tissue and fall into the soil.",
+    "risk_level": "High",
+    "favorable_conditions": "High temperatures (28–32°C), high humidity, dense plant stands (high tillering), excess nitrogen, and standing water. Sclerotia survive in soil/water for years.",
+    "treatment_steps_en": [
+      "Reduce plant density: use proper row spacing (20×20 cm or wider) and avoid overseeding to improve air circulation.",
+      "Avoid excess nitrogen fertilizer, which promotes dense, lush canopy favoring the fungus.",
+      "Drain fields periodically (mid-season drainage) to interrupt the pathogen lifecycle.",
+      "Apply registered fungicides at early infection stage: validamycin, hexaconazole, or propiconazole at sheath collar level, following label instructions. Consult your local agriculture officer."
+    ],
+    "treatment_steps_kh": [
+      "ដាំស្រូវឱ្យមានចំងាយត្រឹមត្រូវ (២០×២០ ស.ម. ឬច្រើនជាងនេះ) ដើម្បីឱ្យខ្យល់ចេញចូលបានល្អ; ជៀសវាងការសាបព្រោះចំនួនច្រើនហួស។",
+      "ជៀសវាងការដាក់ជីអាសូតច្រើន ដែលជំរុញការលូតលាស់ក្រាស់ពេក និងអំណោយផលដល់ផ្សិត។",
+      "ហូរទឹកចេញពាក់កណ្តាលរដូវវប្ប (mid-season drainage) ដើម្បីបន្ថយការរីករាលដាលផ្សិត។",
+      "ប្រើថ្នាំ validamycin ឬ hexaconazole ឬ propiconazole នៅដំណាក់កាលដំបូងនៃជំងឺ; ពិគ្រោះជាមួយមន្ត្រីកសិកម្មមូលដ្ឋានស្តីពីកំរិតប្រើ។"
+    ],
+    "prevention": "Collect and remove sclerotia from field surface before planting; use wider row spacing; select moderately resistant varieties where available.",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Sheath Blight (knowledgebank.irri.org)",
+      "CABI PlantwisePlus — Rhizoctonia solani",
+      "FAO Plant Production and Protection Paper — Rice Diseases"
+    ],
+    "audio_sample": "sheath_blight_kh.mp3",
+    "symptoms_kh": "ស្នាមដំបៅរាងពងក្រពើ ឬមិនទៀងទាត់ ពណ៌បៃតងប្រផេះស្រាំទឹក លើស្រោមស្លឹកនៅជិតផ្ទៃទឹក កណ្ដាលពណ៌សប្រផេះ គែមពណ៌ត្នោត។ ស្នាមរីកធំ ភ្ជាប់គ្នា ហើយឡើងលើដើម។ ស្រោមស្លឹក និងស្លឹកដែលឆ្លងធ្ងន់ស្ងួត។ គ្រាប់ផ្សិតរឹងពណ៌ត្នោត (sclerotia) ទំហំប៉ុនគ្រាប់ស្ពៃ កើតលើជាលិកា ហើយធ្លាក់ចូលដី។",
+    "favorable_conditions_kh": "សីតុណ្ហភាពខ្ពស់ (២៨–៣២°C) សំណើមខ្ពស់ ការដាំក្រាស់ (បែកគុម្ពច្រើន) ជីអាសូតច្រើនពេក និងទឹកដក់។ គ្រាប់ផ្សិតអាចរស់នៅក្នុងដី ឬទឹកបានច្រើនឆ្នាំ។",
+    "prevention_kh": "ប្រមូល និងយកគ្រាប់ផ្សិតចេញពីផ្ទៃស្រែមុនពេលដាំ ដាំឱ្យចន្លោះជួរធំល្មម និងជ្រើសរើសពូជធន់មធ្យម បើមាន។",
+    "risk_level_kh": "ខ្ពស់",
+    "keywords": [
+      "sheath blight",
+      "sheath_blight",
+      "rhizoctonia",
+      "sclerotia",
+      "ស្រោមស្លឹក",
+      "ខ្នងស្លឹក"
+    ],
+    "kh_review_needed": [
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  },
+  {
+    "disease_id": "narrow_brown_leaf_spot",
+    "disease_name_en": "Narrow Brown Leaf Spot",
+    "disease_name_kh": "ជំងឺចំណុចត្នោតចង្អៀត",
+    "pathogen_type": "Fungal — Cercospora janseana (syn. Sphaerulina oryzina)",
+    "affected_parts": [
+      "Leaves",
+      "Leaf Sheaths"
+    ],
+    "symptoms": "Narrow, linear brown lesions on the leaf blade, usually 2–10 mm long and less than 1 mm wide, running parallel to the leaf veins. Lesions have a dark brown center with a reddish-brown to dark margin. Under heavy infection, lesions multiply causing the leaf to yellow and die back prematurely.",
+    "risk_level": "Low to Medium",
+    "favorable_conditions": "High humidity, warm temperatures (25–30°C), silicon-deficient soils, and nitrogen imbalance. More common on older leaves and in fields with poor fertility.",
+    "treatment_steps_en": [
+      "Improve soil silicon levels by applying calcium silicate slag before planting, particularly on soils known to be silicon-deficient.",
+      "Maintain balanced fertilization; avoid excessive nitrogen, which increases foliar lushness and susceptibility.",
+      "Remove infected plant debris after harvest and practice field sanitation between seasons.",
+      "If severe, consult a local agriculture officer about applying fungicides (propiconazole or mancozeb) at early symptoms."
+    ],
+    "treatment_steps_kh": [
+      "បន្ថែមជីស៊ីលីកូន (calcium silicate slag) មុនពេលដំណាំ ជាពិសេសនៅដីខ្វះ silicon។",
+      "រក្សាតុល្យភាពជីបណ្ណ; ជៀសវាងការដាក់ជីអាសូតច្រើន ដែលបន្ថែមភាពងាយរងគ្រោះ។",
+      "ដកចំបើង ឬស្លឹកស្រូវដែលមានជំងឺចេញ; ហាលស្ងួតដីនៅចន្លោះរដូវវប្ប។",
+      "ប្រសិនបើជំងឺធ្ងន់ធ្ងរ ពិគ្រោះជាមួយមន្ត្រីកសិកម្មមូលដ្ឋានស្តីពីការប្រើ propiconazole ឬ mancozeb ។"
+    ],
+    "prevention": "Use certified clean seed; maintain adequate soil fertility especially potassium and silicon; avoid late planting.",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Narrow Brown Leaf Spot (knowledgebank.irri.org)",
+      "CABI PlantwisePlus — Cercospora janseana"
+    ],
+    "audio_sample": "narrow_brown_leaf_spot_kh.mp3",
+    "symptoms_kh": "ស្នាមដំបៅតូចចង្អៀត ពណ៌ត្នោត រាងជាបន្ទាត់ វែងប្រហែល ២–១០ មម និងទទឹងតិចជាង ១ មម តាមបណ្ដោយសរសៃស្លឹក។ កណ្ដាលពណ៌ត្នោតចាស់ គែមពណ៌ត្នោតក្រហមទៅខ្មៅ។ ពេលឆ្លងធ្ងន់ ស្នាមកើនច្រើន ធ្វើឱ្យស្លឹកលឿង និងស្ងួតមុនពេល។",
+    "favorable_conditions_kh": "សំណើមខ្ពស់ សីតុណ្ហភាពក្ដៅ (២៥–៣០°C) ដីខ្វះស៊ីលីកូន និងអតុល្យភាពជីអាសូត។ ច្រើនកើតលើស្លឹកចាស់ និងស្រែដែលដីខ្សោយជីជាតិ។",
+    "prevention_kh": "ប្រើគ្រាប់ពូជស្អាតដែលមានការបញ្ជាក់ រក្សាជីជាតិដីឱ្យគ្រប់គ្រាន់ ជាពិសេសប៉ូតាស្យូម និងស៊ីលីកូន ហើយជៀសវាងការដាំយឺត។",
+    "risk_level_kh": "ទាបទៅមធ្យម",
+    "keywords": [
+      "narrow brown leaf spot",
+      "narrow brown spot",
+      "narrow brown",
+      "narrow_brown_leaf_spot",
+      "cercospora",
+      "ចំណុចត្នោតចង្អៀត",
+      "ចង្អៀត"
+    ],
+    "kh_review_needed": [
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  },
+  {
+    "disease_id": "leaf_scald",
+    "disease_name_en": "Leaf Scald",
+    "disease_name_kh": "ជំងឺស្កាល់ស្លឹក (Leaf Scald)",
+    "pathogen_type": "Fungal — Microdochium oryzae (syn. Gerlachia oryzae)",
+    "affected_parts": [
+      "Leaf Tips",
+      "Leaf Blades"
+    ],
+    "symptoms": "Zonate (banded), light brown to gray lesions starting from leaf tips, with alternating light and dark brown bands producing a 'scalded' or 'onion-ring' appearance. Lesions spread down the leaf, causing tip dieback. Under humid conditions, lesions may show white powdery growth. Easily confused with physiological leaf scorch.",
+    "risk_level": "Low to Medium",
+    "favorable_conditions": "High humidity and rainfall; temperatures between 20–30°C; silicon-deficient soils; excessive nitrogen; seed-borne infection is common.",
+    "treatment_steps_en": [
+      "Use certified, disease-free seed lots; treat seeds with thiram or iprodione before sowing to reduce seed-borne inoculum.",
+      "Apply silicon fertilizers (calcium silicate) to reduce foliar vulnerability and strengthen cell walls.",
+      "Avoid excessive nitrogen; maintain field drainage and air circulation through proper spacing.",
+      "Foliar fungicides (thiophanate-methyl, propiconazole) can limit spread in severe cases; consult your local agriculture officer."
+    ],
+    "treatment_steps_kh": [
+      "ប្រើគ្រាប់ពូជដែលបានបញ្ជាក់ (certified seed) ហើយព្យាបាលគ្រាប់ពូជដោយ thiram ឬ iprodione មុនសាបព្រោះ ដើម្បីកាត់បន្ថយការឆ្លងតាមគ្រាប់ពូជ។",
+      "បន្ថែមជីស៊ីលីកូន (calcium silicate) ដើម្បីពង្រឹងជញ្ជាំងកោសិកា និងកាត់បន្ថយការឆ្លង។",
+      "ជៀសវាងជីអាសូតច្រើន; លូទឹក; ដាំចំងាយបានត្រឹមត្រូវ ដើម្បីឱ្យខ្យល់ចរចាបាន។",
+      "ប្រើថ្នាំ thiophanate-methyl ឬ propiconazole ដើម្បីបញ្ឈប់ការរីករាលដាលក្នុងករណីធ្ងន់ធ្ងរ; ពិគ្រោះជាមួយមន្ត្រីកសិកម្មមូលដ្ឋាន។"
+    ],
+    "prevention": "Use resistant varieties; practice crop rotation; collect and destroy infected crop residues after harvest.",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Leaf Scald (knowledgebank.irri.org)",
+      "CABI PlantwisePlus — Microdochium oryzae"
+    ],
+    "audio_sample": "leaf_scald_kh.mp3",
+    "symptoms_kh": "ស្នាមដំបៅជាឆ្នូតៗ ពណ៌ត្នោតខ្ចីទៅប្រផេះ ចាប់ផ្ដើមពីចុងស្លឹក មានខ្សែពណ៌ត្នោតខ្ចី និងចាស់ឆ្លាស់គ្នា មើលទៅដូចស្លឹករលាក។ ស្នាមរាលចុះក្រោម ធ្វើឱ្យចុងស្លឹកស្ងួត។ ពេលសំណើមខ្ពស់ អាចឃើញផ្សិតពណ៌សដូចម្សៅ។ ងាយច្រឡំជាមួយស្លឹករលាកដោយសារអាកាសធាតុ ឬជីជាតិ។",
+    "favorable_conditions_kh": "សំណើម និងភ្លៀងច្រើន សីតុណ្ហភាព ២០–៣០°C ដីខ្វះស៊ីលីកូន ជីអាសូតច្រើនពេក ហើយជំងឺច្រើនឆ្លងតាមគ្រាប់ពូជ។",
+    "prevention_kh": "ដាំពូជធន់ ធ្វើការបង្វិលដំណាំ ហើយប្រមូល និងបំផ្លាញកាកសំណល់ដំណាំដែលមានជំងឺ ក្រោយការប្រមូលផល។",
+    "risk_level_kh": "ទាបទៅមធ្យម",
+    "keywords": [
+      "leaf scald",
+      "leaf_scald",
+      "scald",
+      "microdochium",
+      "ស្កាល់",
+      "ស្លឹករលាក"
+    ],
+    "kh_review_needed": [
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  },
+  {
+    "disease_id": "rice_hispa",
+    "disease_name_en": "Rice Hispa",
+    "disease_name_kh": "ជំងឺរំពេចស្រូវ (Rice Hispa)",
+    "pathogen_type": "Insect Pest — Dicladispa armigera (Hispa beetle)",
+    "affected_parts": [
+      "Leaf Blades (larvae mine inside)",
+      "Leaf Surface (adults scrape)"
+    ],
+    "symptoms": "Adults scrape the upper surface of leaves, leaving white streaks. Larvae tunnel (mine) inside the leaf blade producing white blotches or translucent irregular tunnels visible against light. Severely affected leaves turn white and dry out. Damage resembles bleaching and can be confused with drought stress.",
+    "risk_level": "Medium",
+    "favorable_conditions": "Lush, dense, over-fertilized rice stands; weed-rich field margins; early-season crops; tropical and subtropical conditions with high humidity.",
+    "treatment_steps_en": [
+      "Remove and destroy infested tillers and weeds along field margins to reduce adult population.",
+      "Clip the tips of infested leaves and submerge clippings in water or burn them to kill larvae inside the mines.",
+      "Avoid excess nitrogen fertilizer, which produces lush canopy attractive to Hispa adults.",
+      "If infestation is severe (>1 adult per hill), apply approved insecticides (chlorpyrifos, malathion, or cartap hydrochloride) early in the morning when adults are active; consult your local agriculture officer."
+    ],
+    "treatment_steps_kh": [
+      "ដកចេញ និងបំផ្លាញហ៊ីឡូ (tillers) ដែលមានសត្វ Hispa និងស្មៅតាមគែមស្រែ ដើម្បីកាត់បន្ថយចំនួនសត្វពេញវ័យ។",
+      "ចាប់ចុងស្លឹកដែលមានសត្វ ហើយចុះក្នុងទឹក ឬដុតដើម្បីសម្លាប់ដង្កូវដែលនៅខាងក្នុង។",
+      "ជៀសវាងជីអាសូតច្រើន ដែលបង្កើតស្រូវវ័យខ្ចប់ ទាក់ទាញសត្វ Hispa ពេញវ័យ។",
+      "ប្រសិនបើមានការ ឆ្លងធ្ងន់ (>១ ត្រង់ក្នុង ១ ហ៊ីឡូ) ប្រើថ្នាំ chlorpyrifos ឬ cartap hydrochloride ពេលព្រឹក ដែលជាពេលសត្វសកម្ម; ពិគ្រោះជាមួយមន្ត្រីកសិកម្មមូលដ្ឋាន។"
+    ],
+    "prevention": "Plant early to avoid peak Hispa population; use varieties with narrow, erect leaves which are less preferred; encourage natural predators (spiders, wasps).",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Rice Hispa (knowledgebank.irri.org)",
+      "CABI PlantwisePlus — Dicladispa armigera",
+      "FAO Rice Pest Management Guidelines"
+    ],
+    "audio_sample": "rice_hispa_kh.mp3",
+    "symptoms_kh": "សត្វពេញវ័យកោសផ្ទៃខាងលើស្លឹក បន្សល់ស្នាមឆ្នូតពណ៌ស។ ដង្កូវជីករូងនៅក្នុងស្លឹក បង្កើតជាស្នាមស ឬរូងថ្លាមិនទៀងទាត់ ដែលអាចមើលឃើញពេលបញ្ចាំងនឹងពន្លឺ។ ស្លឹកដែលខូចធ្ងន់ប្រែជាពណ៌ស ហើយស្ងួត ងាយច្រឡំជាមួយការខ្វះទឹក។",
+    "favorable_conditions_kh": "ស្រូវដុះក្រាស់ ខៀវខ្ចី ដោយសារដាក់ជីច្រើនពេក គែមស្រែមានស្មៅច្រើន ដំណាំដើមរដូវ និងអាកាសធាតុត្រូពិចដែលមានសំណើមខ្ពស់។",
+    "prevention_kh": "ដាំឱ្យបានមុន ដើម្បីជៀសវាងពេលសត្វ Hispa កើនច្រើន ប្រើពូជដែលមានស្លឹកតូចត្រង់ ដែលសត្វមិនសូវចូលចិត្ត និងថែរក្សាសត្វមំសាសីធម្មជាតិ (សត្វពីងពាង ឪម៉ាល់)។",
+    "risk_level_kh": "មធ្យម",
+    "keywords": [
+      "hispa",
+      "rice hispa",
+      "rice_hispa",
+      "dicladispa",
+      "beetle",
+      "រំពេច",
+      "ហ៊ីស្ប៉ា"
+    ],
+    "kh_review_needed": [
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  },
+  {
+    "disease_id": "healthy_leaf",
+    "disease_name_en": "Healthy Rice Leaf",
+    "disease_name_kh": "ស្លឹកស្រូវធម្មតា (មានសុខភាពល្អ)",
+    "pathogen_type": "None",
+    "affected_parts": [
+      "None"
+    ],
+    "symptoms": "Uniform green leaf blade with no visible spindle-shaped lesions, brown spots, water-soaked stripes, banding, mining tunnels, or wilting.",
+    "risk_level": "None",
+    "favorable_conditions": "Balanced soil nutrition, proper water management, clean certified seed, correct plant spacing, and regular field scouting.",
+    "treatment_steps_en": [
+      "Maintain current balanced fertilization and water management practices.",
+      "Continue inspecting your rice fields weekly, especially during humid or rainy weather, to detect early symptoms.",
+      "Practice preventive good agricultural practices (GAP): proper spacing, certified seed, field hygiene between seasons."
+    ],
+    "treatment_steps_kh": [
+      "បន្តរក្សាការថែទាំទឹក និងការដាក់ជីឱ្យបានត្រឹមត្រូវ។",
+      "ចុះត្រួតពិនិត្យស្រែជាប្រចាំ ជាពិសេសក្នុងរដូវវស្សា ឬអាកាសធាតុសំណើម ដើម្បីរកឃើញរោគសញ្ញាដំបូង។",
+      "អនុវត្តការដាំដំណាំល្អ (GAP): ចំងាយដំណាំសមស្រប; ប្រើពូជបញ្ជាក់; ធ្វើអនាម័យស្រែរៀងរាល់រដូវវប្ប។"
+    ],
+    "prevention": "Proactive scouting and field hygiene remain the best preventive tools.",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Good Agricultural Practices",
+      "Cambodian MAFF Rice Production Manual"
+    ],
+    "audio_sample": "healthy_leaf_kh.mp3",
+    "symptoms_kh": "ស្លឹកពណ៌បៃតងស្មើ គ្មានស្នាមដំបៅ ចំណុចត្នោត ឆ្នូតស្រាំទឹក ឆ្នូតពណ៌ រូងដង្កូវ ឬការស្រពោនឡើយ។",
+    "favorable_conditions_kh": "ជីជាតិដីមានតុល្យភាព ការគ្រប់គ្រងទឹកត្រឹមត្រូវ គ្រាប់ពូជស្អាតដែលមានការបញ្ជាក់ ចន្លោះដាំត្រឹមត្រូវ និងការចុះពិនិត្យស្រែជាប្រចាំ។",
+    "prevention_kh": "ការចុះពិនិត្យស្រែជាប្រចាំ និងអនាម័យស្រែ នៅតែជាវិធីការពារល្អបំផុត។",
+    "risk_level_kh": "គ្មាន",
+    "keywords": [
+      "healthy",
+      "normal",
+      "healthy leaf",
+      "healthy_leaf",
+      "ស្លឹកធម្មតា",
+      "មានសុខភាពល្អ"
+    ],
+    "kh_review_needed": [
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  },
+  {
+    "disease_id": "tungro",
+    "disease_name_en": "Rice Tungro Disease",
+    "disease_name_kh": "ជំងឺទុងហ្គ្រោ (Tungro)",
+    "pathogen_type": "Viral — Rice tungro bacilliform virus (RTBV) and Rice tungro spherical virus (RTSV), transmitted by green leafhoppers (Nephotettix virescens)",
+    "affected_parts": [
+      "Leaves",
+      "Whole Plant (stunting)",
+      "Tillers",
+      "Panicles"
+    ],
+    "symptoms": "Leaves turn yellow to orange-yellow, starting from the leaf tip and spreading down; young leaves may be mottled or show interveinal stripes. Plants are stunted with fewer tillers, delayed flowering, small or incompletely exserted panicles and partially filled grains. Infected hills often appear in patches in the field.",
+    "risk_level": "Very High",
+    "favorable_conditions": "Presence of green leafhopper vectors, nearby infected plants or ratoons acting as virus sources, staggered (non-synchronous) planting in an area, and susceptible varieties. Infection at early growth stages causes the greatest yield loss.",
+    "treatment_steps_en": [
+      "Rogue (pull out) and bury or destroy infected hills as soon as symptoms appear to remove virus sources.",
+      "Monitor green leafhoppers in the nursery and young crop; consult your local agriculture officer before applying any insecticide against the vector.",
+      "Plough under stubble and ratoons after harvest and keep a fallow period to break the virus and vector cycle.",
+      "Next season, plant tungro-resistant varieties and plant at the same time as neighbouring fields (synchronous planting)."
+    ],
+    "treatment_steps_kh": [
+      "ដក និងកប់ ឬបំផ្លាញគុម្ពស្រូវដែលមានជំងឺ ភ្លាមៗពេលឃើញរោគសញ្ញា ដើម្បីកម្ចាត់ប្រភពមេរោគ។",
+      "តាមដានមមាចបៃតង នៅថ្នាលសំណាប និងដំណាក់កាលស្រូវខ្ចី; ពិគ្រោះជាមួយមន្ត្រីកសិកម្មមូលដ្ឋាន មុនពេលប្រើថ្នាំសម្លាប់សត្វល្អិត។",
+      "ភ្ជួរកប់គល់ចំបើង និងស្រូវដុះឡើងវិញ ក្រោយប្រមូលផល ហើយទុកដីឱ្យសម្រាក ដើម្បីកាត់វដ្ដមេរោគ និងសត្វចម្លង។",
+      "រដូវក្រោយ ដាំពូជធន់នឹងជំងឺទុងហ្គ្រោ ហើយដាំព្រមគ្នាជាមួយស្រែជិតខាង។"
+    ],
+    "prevention": "Use resistant varieties, plant synchronously with neighbouring fields, remove volunteer rice and ratoons, and avoid planting next to infected fields.",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Tungro (knowledgebank.irri.org)",
+      "CABI PlantwisePlus — Rice tungro disease"
+    ],
+    "audio_sample": "",
+    "symptoms_kh": "ស្លឹកប្រែពណ៌លឿង ទៅលឿងទុំ ចាប់ពីចុងស្លឹក ហើយរាលចុះក្រោម ស្លឹកខ្ចីអាចមានស្នាមអុចៗ ឬឆ្នូតរវាងសរសៃស្លឹក។ ដើមស្រូវក្រិន បែកគុម្ពតិច ចេញផ្កាយឺត កួរតូច ឬចេញមិនពេញ ហើយគ្រាប់មិនពេញ។ គុម្ពដែលឆ្លងច្រើនលេចឡើងជាកន្លែងៗក្នុងស្រែ។",
+    "favorable_conditions_kh": "មានមមាចបៃតង (green leafhopper) ដែលចម្លងមេរោគ មានដើមស្រូវ ឬស្រូវដុះឡើងវិញដែលមានមេរោគនៅក្បែរ ការដាំមិនព្រមគ្នាក្នុងតំបន់ និងពូជងាយរងគ្រោះ។ ការឆ្លងនៅដំណាក់កាលដំបូង បង្កការខាតបង់ទិន្នផលច្រើនបំផុត។",
+    "prevention_kh": "ប្រើពូជធន់ ដាំព្រមគ្នាជាមួយស្រែជិតខាង ដកស្រូវដុះឡើងវិញចេញ និងជៀសវាងការដាំក្បែរស្រែដែលមានជំងឺ។",
+    "keywords": [
+      "tungro",
+      "leafhopper",
+      "rtbv",
+      "rtsv",
+      "ទុងហ្គ្រោ",
+      "មមាចបៃតង",
+      "វីរុស"
+    ],
+    "risk_level_kh": "ខ្ពស់ណាស់",
+    "kh_review_needed": [
+      "disease_name_kh",
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "treatment_steps_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  },
+  {
+    "disease_id": "bacterial_leaf_streak",
+    "disease_name_en": "Bacterial Leaf Streak",
+    "disease_name_kh": "ជំងឺឆ្នូតស្លឹកបាក់តេរី",
+    "pathogen_type": "Bacterial — Xanthomonas oryzae pv. oryzicola (Xoc)",
+    "affected_parts": [
+      "Leaf Blades (between veins)"
+    ],
+    "symptoms": "Narrow, dark-green, water-soaked streaks between the leaf veins that become translucent and turn yellowish-orange to brown. Small yellow bacterial ooze beads form on the streaks in humid conditions. Streaks can merge so that large parts of the leaf dry out, resembling bacterial leaf blight.",
+    "risk_level": "Medium",
+    "favorable_conditions": "Warm temperatures (25–30°C), high humidity, rain with strong wind, wounds on leaves, and high nitrogen fertilization. Spreads by rain splash, irrigation water and infected seed.",
+    "treatment_steps_en": [
+      "Use clean, certified seed and do not take seed from infected fields.",
+      "Apply nitrogen in balanced, split doses; avoid excess nitrogen.",
+      "Avoid splashing water and handling wet plants; keep good drainage between plots.",
+      "Remove infected stubble and weeds after harvest; consult your local agriculture officer about resistant varieties."
+    ],
+    "treatment_steps_kh": [
+      "ប្រើគ្រាប់ពូជស្អាតដែលមានការបញ្ជាក់ ហើយកុំយកគ្រាប់ពូជពីស្រែដែលមានជំងឺ។",
+      "ដាក់ជីអាសូតតាមតុល្យភាព ជាច្រើនលើក; ជៀសវាងជីអាសូតច្រើនពេក។",
+      "ជៀសវាងការខ្ទាតទឹក និងការប៉ះពាល់ដើមស្រូវពេលសើម; រក្សាការបង្ហូរទឹកឱ្យល្អរវាងក្រឡាស្រែ។",
+      "ដកគល់ចំបើង និងស្មៅដែលមានជំងឺក្រោយប្រមូលផល; ពិគ្រោះជាមួយមន្ត្រីកសិកម្មមូលដ្ឋាន អំពីពូជធន់។"
+    ],
+    "prevention": "Use resistant varieties and clean seed, apply balanced fertilizer, and practice field sanitation between seasons.",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Bacterial Leaf Streak (knowledgebank.irri.org)",
+      "CABI PlantwisePlus — Xanthomonas oryzae pv. oryzicola"
+    ],
+    "audio_sample": "",
+    "symptoms_kh": "ឆ្នូតតូចចង្អៀត ពណ៌បៃតងចាស់ ស្រាំទឹក នៅចន្លោះសរសៃស្លឹក ក្រោយមកប្រែជាថ្លា ហើយប្រែពណ៌លឿងទុំ ទៅត្នោត។ ពេលសំណើមខ្ពស់ មានតំណក់ទឹកបាក់តេរីពណ៌លឿងតូចៗលើឆ្នូត។ ឆ្នូតអាចភ្ជាប់គ្នា ធ្វើឱ្យផ្នែកធំនៃស្លឹកស្ងួត ស្រដៀងជំងឺក្រៀមស្លឹកបាក់តេរី។",
+    "favorable_conditions_kh": "សីតុណ្ហភាពក្ដៅ (២៥–៣០°C) សំណើមខ្ពស់ ភ្លៀងមានខ្យល់ខ្លាំង ស្លឹកមានស្នាមរបួស និងការដាក់ជីអាសូតច្រើន។ ជំងឺរាលដាលតាមការខ្ទាតទឹកភ្លៀង ទឹកស្រោចស្រព និងគ្រាប់ពូជដែលមានមេរោគ។",
+    "prevention_kh": "ប្រើពូជធន់ និងគ្រាប់ពូជស្អាត ដាក់ជីតាមតុល្យភាព និងអនុវត្តអនាម័យស្រែរវាងរដូវ។",
+    "keywords": [
+      "bacterial leaf streak",
+      "leaf streak",
+      "bacterial_leaf_streak",
+      "oryzicola",
+      "streak",
+      "ឆ្នូតស្លឹក",
+      "ឆ្នូតស្លឹកបាក់តេរី"
+    ],
+    "risk_level_kh": "មធ្យម",
+    "kh_review_needed": [
+      "disease_name_kh",
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "treatment_steps_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  },
+  {
+    "disease_id": "bacterial_panicle_blight",
+    "disease_name_en": "Bacterial Panicle Blight",
+    "disease_name_kh": "ជំងឺក្រៀមកួរបាក់តេរី",
+    "pathogen_type": "Bacterial — Burkholderia glumae (also B. gladioli)",
+    "affected_parts": [
+      "Panicles",
+      "Grains",
+      "Flag Leaf Sheath"
+    ],
+    "symptoms": "Florets and grains turn straw-coloured to light brown, often with a darker brown band at the base of the grain; grains stay unfilled or abort, and panicles stay upright because they are light. A reddish-brown lesion with a dark margin may appear on the flag leaf sheath. Leaves usually stay green, so infected patches show as upright, discoloured panicles.",
+    "risk_level": "High",
+    "favorable_conditions": "Hot weather during flowering (night temperatures above about 22°C and day temperatures above 32°C), high humidity, rain at heading, infected seed, and high nitrogen rates.",
+    "treatment_steps_en": [
+      "There is no curative spray once panicles are infected; focus on prevention for the next crop and consult your local agriculture officer.",
+      "Use clean, certified seed from healthy fields; do not save seed from infected fields.",
+      "Avoid late or excessive nitrogen fertilizer.",
+      "Plant earlier so that flowering avoids the hottest period, and choose more tolerant varieties where available."
+    ],
+    "treatment_steps_kh": [
+      "មិនមានថ្នាំបាញ់ព្យាបាលកួរដែលឆ្លងរួចទេ; ផ្តោតលើការការពារសម្រាប់រដូវក្រោយ ហើយពិគ្រោះជាមួយមន្ត្រីកសិកម្មមូលដ្ឋាន។",
+      "ប្រើគ្រាប់ពូជស្អាតដែលមានការបញ្ជាក់ ពីស្រែដែលគ្មានជំងឺ; កុំទុកគ្រាប់ពូជពីស្រែដែលមានជំងឺ។",
+      "ជៀសវាងការដាក់ជីអាសូតច្រើនពេក ឬយឺតពេក។",
+      "ដាំឱ្យបានមុន ដើម្បីឱ្យស្រូវចេញផ្កាមុនពេលក្ដៅខ្លាំង ហើយជ្រើសរើសពូជដែលធន់ជាង បើមាន។"
+    ],
+    "prevention": "Use clean seed, balanced nitrogen, adjust the planting date so flowering avoids hot weather, and grow tolerant varieties.",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Bacterial Panicle Blight (knowledgebank.irri.org)",
+      "CABI PlantwisePlus — Burkholderia glumae"
+    ],
+    "audio_sample": "",
+    "symptoms_kh": "ផ្កា និងគ្រាប់ស្រូវប្រែពណ៌ចំបើង ទៅត្នោតខ្ចី ច្រើនមានខ្សែពណ៌ត្នោតចាស់នៅគល់គ្រាប់ គ្រាប់មិនពេញ ឬស្វិត ហើយកួរនៅត្រង់ ដោយសារស្រាល។ អាចមានស្នាមពណ៌ត្នោតក្រហម គែមចាស់ លើស្រោមស្លឹកទង់។ ស្លឹកភាគច្រើននៅខៀវ ដូច្នេះកន្លែងដែលឆ្លងមើលឃើញជាកួរត្រង់ប្រែពណ៌។",
+    "favorable_conditions_kh": "អាកាសធាតុក្ដៅពេលស្រូវចេញផ្កា (សីតុណ្ហភាពពេលយប់លើសប្រហែល ២២°C និងពេលថ្ងៃលើស ៣២°C) សំណើមខ្ពស់ ភ្លៀងពេលចេញកួរ គ្រាប់ពូជមានមេរោគ និងការដាក់ជីអាសូតច្រើន។",
+    "prevention_kh": "ប្រើគ្រាប់ពូជស្អាត ដាក់ជីអាសូតតាមតុល្យភាព កែសម្រួលពេលដាំ ដើម្បីជៀសវាងកម្ដៅពេលចេញផ្កា និងដាំពូជធន់។",
+    "keywords": [
+      "bacterial panicle blight",
+      "panicle blight",
+      "bacterial_panicle_blight",
+      "burkholderia",
+      "panicle",
+      "ក្រៀមកួរ",
+      "កួរបាក់តេរី"
+    ],
+    "risk_level_kh": "ខ្ពស់",
+    "kh_review_needed": [
+      "disease_name_kh",
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "treatment_steps_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  },
+  {
+    "disease_id": "downy_mildew",
+    "disease_name_en": "Downy Mildew",
+    "disease_name_kh": "ជំងឺផ្សិតម្សៅស (Downy Mildew)",
+    "pathogen_type": "Oomycete — Sclerophthora macrospora",
+    "affected_parts": [
+      "Leaves",
+      "Whole Plant (stunting)",
+      "Panicles"
+    ],
+    "symptoms": "Infected plants are stunted with excessive tillering; leaves are yellowish, mottled or streaked, thickened, twisted or rolled. Panicles may be deformed, leafy or fail to emerge. Symptoms usually appear after seedlings were flooded or submerged in the nursery.",
+    "risk_level": "Medium",
+    "favorable_conditions": "Flooding or submergence of seedlings, poorly drained low-lying fields, cool and wet weather, and grass weeds that host the pathogen.",
+    "treatment_steps_en": [
+      "Remove and destroy stunted or deformed plants to reduce the source of spores.",
+      "Improve drainage and avoid deep or prolonged flooding of young seedlings.",
+      "Control grass weeds around and inside the field.",
+      "Consult your local agriculture officer before using any fungicide or seed treatment."
+    ],
+    "treatment_steps_kh": [
+      "ដក និងបំផ្លាញដើមស្រូវដែលក្រិន ឬខូចរាង ដើម្បីកាត់បន្ថយប្រភពមេរោគ។",
+      "កែលម្អការបង្ហូរទឹក ហើយជៀសវាងការដាក់ទឹកជ្រៅ ឬយូរ ពេលសំណាបនៅខ្ចី។",
+      "កម្ចាត់ស្មៅនៅជុំវិញ និងក្នុងស្រែ។",
+      "ពិគ្រោះជាមួយមន្ត្រីកសិកម្មមូលដ្ឋាន មុនពេលប្រើថ្នាំកម្ចាត់ផ្សិត ឬថ្នាំព្យាបាលគ្រាប់ពូជ។"
+    ],
+    "prevention": "Use well-drained nursery beds, avoid submerging seedlings, control weeds, and practice field sanitation.",
+    "sources": [
+      "IRRI Rice Knowledge Bank — Downy Mildew (knowledgebank.irri.org)",
+      "CABI PlantwisePlus — Sclerophthora macrospora"
+    ],
+    "audio_sample": "",
+    "symptoms_kh": "ដើមស្រូវដែលឆ្លងក្រិន ហើយបែកគុម្ពច្រើនហួសហេតុ។ ស្លឹកពណ៌លឿងខ្ចី មានស្នាមអុច ឬឆ្នូត ក្រាស់ រមួល ឬរមូរ។ កួរអាចខូចរាង មានស្លឹកដុះចេញពីកួរ ឬមិនចេញកួរ។ រោគសញ្ញាច្រើនលេចឡើង ក្រោយពេលសំណាបត្រូវទឹកលិចនៅថ្នាល។",
+    "favorable_conditions_kh": "ទឹកជំនន់ ឬទឹកលិចសំណាប ស្រែទំនាបដែលបង្ហូរទឹកមិនល្អ អាកាសធាតុត្រជាក់ និងសើម និងស្មៅដែលជាជម្រកមេរោគ។",
+    "prevention_kh": "រៀបថ្នាលសំណាបឱ្យបង្ហូរទឹកបានល្អ ជៀសវាងទឹកលិចសំណាប កម្ចាត់ស្មៅ និងអនុវត្តអនាម័យស្រែ។",
+    "keywords": [
+      "downy mildew",
+      "downy_mildew",
+      "mildew",
+      "sclerophthora",
+      "ផ្សិតម្សៅស",
+      "ម្សៅស"
+    ],
+    "risk_level_kh": "មធ្យម",
+    "kh_review_needed": [
+      "disease_name_kh",
+      "symptoms_kh",
+      "favorable_conditions_kh",
+      "treatment_steps_kh",
+      "prevention_kh",
+      "risk_level_kh",
+      "keywords"
+    ]
+  }
+]

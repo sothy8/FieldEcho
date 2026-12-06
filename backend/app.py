@@ -233,6 +233,7 @@ def _run_analysis_and_store(
             is_uncertain=result["is_uncertain"],
             advisory=result["advisory"],
             note=note,
+            advisory_kh=result.get("advisory_kh"),
         )
     result["telegram"] = telegram_result
     return result
@@ -300,6 +301,7 @@ def send_last_to_telegram(req: TelegramSendRequest) -> dict[str, Any]:
         is_uncertain=_last_analysis_meta["is_uncertain"],
         advisory=_last_analysis_meta["advisory"],
         note=req.note,
+        advisory_kh=_last_analysis_meta.get("advisory_kh"),
     )
 
 

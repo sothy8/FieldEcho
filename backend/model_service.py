@@ -88,6 +88,85 @@ DISEASE_ADVISORIES: dict[str, dict[str, str]] = {
     },
 }
 
+# Khmer advisories (machine-drafted, pending native-speaker review). Names match KB disease_name_kh.
+_KH_BLB = {
+    "name": "ជំងឺក្រៀមស្លឹកបាក់តេរី",
+    "severity": "ខ្ពស់",
+    "summary": "ជំងឺក្រៀមស្លឹកបាក់តេរី (Xanthomonas oryzae)។",
+    "action": "បង្ហូរទឹកដក់ចេញ ជៀសវាងជីអាសូតច្រើនពេក និងញែកកន្លែងដែលឆ្លងធ្ងន់។",
+}
+_KH_BLAST = {
+    "name": "ជំងឺប្លាស (ដំបៅស្លឹកស្រូវ)",
+    "severity": "ខ្ពស់",
+    "summary": "ជំងឺប្លាស (Magnaporthe oryzae)។",
+    "action": "ពិនិត្យគុម្ពស្រូវជិតខាង រកស្នាមដំបៅរាងពេជ្រ; ប្រើថ្នាំកម្ចាត់ផ្សិតតាមគោលដៅ ប្រសិនបើជំងឺរាលដាលលើសកម្រិត។",
+}
+_KH_BROWN_SPOT = {
+    "name": "ជំងឺចំណុចត្នោតលើស្លឹក",
+    "severity": "មធ្យម",
+    "summary": "ជំងឺចំណុចត្នោត (Bipolaris oryzae)។",
+    "action": "ពិនិត្យតុល្យភាពជីប៉ូតាស្យូម/អាសូត និងកង្វះទឹក; ព្យាបាលគ្រាប់ពូជ ឬបាញ់ជីស្លឹក/ថ្នាំកម្ចាត់ផ្សិត។",
+}
+_KH_TUNGRO = {
+    "name": "ជំងឺទុងហ្គ្រោ (Tungro)",
+    "severity": "ធ្ងន់ធ្ងរខ្លាំង",
+    "summary": "មេរោគវីរុសទុងហ្គ្រោ (ចម្លងដោយមមាចបៃតង)។",
+    "action": "កម្ចាត់មមាចបៃតងដែលចម្លងមេរោគភ្លាមៗ និងដកគុម្ពដែលឆ្លងចេញ ដើម្បីការពារការរាលដាលលឿនពេញស្រែ។",
+}
+
+DISEASE_ADVISORIES_KH: dict[str, dict[str, str]] = {
+    "bacterial_leaf_blight": _KH_BLB,
+    "bacterial_leaf_streak": {
+        "name": "ជំងឺឆ្នូតស្លឹកបាក់តេរី",
+        "severity": "ខ្ពស់",
+        "summary": "ជំងឺឆ្នូតស្លឹកបាក់តេរី (Xanthomonas oryzae pv. oryzicola)។",
+        "action": "ជៀសវាងការខ្ទាតទឹក ឬទឹកជំនន់ ដាក់ជីអាសូតឱ្យមានតុល្យភាព និងតាមដានគុម្ពស្រូវជុំវិញ។",
+    },
+    "bacterial_panicle_blight": {
+        "name": "ជំងឺក្រៀមកួរបាក់តេរី",
+        "severity": "ខ្ពស់",
+        "summary": "ជំងឺក្រៀមកួរបាក់តេរី (Burkholderia glumae)។",
+        "action": "ដកកួរដែលខូចធ្ងន់ចេញ ជៀសវាងជីអាសូតច្រើនយឺតពេល និងប្រើគ្រាប់ពូជស្អាតនៅរដូវក្រោយ។",
+    },
+    "blast": _KH_BLAST,
+    "brown_spot": _KH_BROWN_SPOT,
+    "downy_mildew": {
+        "name": "ជំងឺផ្សិតម្សៅស (Downy Mildew)",
+        "severity": "មធ្យម",
+        "summary": "ជំងឺផ្សិតម្សៅសលើស្រូវ (Sclerophthora macrospora)។",
+        "action": "កែលម្អការបង្ហូរទឹក ដកដើមស្រូវក្រិន ឬស្លឹកលឿងចេញ និងជៀសវាងទឹកលិចយូរ។",
+    },
+    "hispa": {
+        "name": "ជំងឺរំពេចស្រូវ (Rice Hispa)",
+        "severity": "មធ្យម",
+        "summary": "ការខូចខាតស្លឹកដោយសត្វរំពេចស្រូវ (Dicladispa armigera)។",
+        "action": "ពិនិត្យរកសត្វពេញវ័យ/ដង្កូវ កាត់ចុងស្លឹកដែលខូចធ្ងន់ និងប្រើវិធានការកម្ចាត់តាមគោលដៅ ប្រសិនបើលើសកម្រិត។",
+    },
+    "normal": {
+        "name": "ស្លឹកស្រូវធម្មតា (មានសុខភាពល្អ)",
+        "severity": "មានសុខភាពល្អ",
+        "summary": "ស្លឹកស្រូវមានសុខភាពល្អ — រកមិនឃើញរោគសញ្ញាជំងឺទេ។",
+        "action": "បន្តចុះពិនិត្យស្រែជាប្រចាំ និងរក្សាកាលវិភាគស្រោចទឹក និងដាក់ជីធម្មតា។",
+    },
+    "tungro": _KH_TUNGRO,
+    # Legacy 4-class model keys
+    "Bacterialblight": _KH_BLB,
+    "Blast": _KH_BLAST,
+    "Brownspot": _KH_BROWN_SPOT,
+    "Tungro": _KH_TUNGRO,
+}
+
+UNCERTAIN_ADVISORY_KH: dict[str, str] = {
+    "name": "មិនច្បាស់",
+    "severity": "មិនច្បាស់",
+    "summary": "ភាពជឿជាក់ទាប — អាចជាស្លឹកមានសុខភាពល្អ ផ្ទៃខាងក្រោយ ឬមុំថតមិនច្បាស់។",
+    "action": "ពង្រីក/កាត់រូបឱ្យជិតស្លឹកតែមួយ ឬថតម្ដងទៀតក្នុងពន្លឺល្អជាងនេះ។",
+}
+
+
+def unknown_advisory_kh(label: str) -> dict[str, str]:
+    return {"name": label, "severity": "មិនស្គាល់", "summary": label, "action": "សូមពិនិត្យស្រែដោយផ្ទាល់។"}
+
 
 class RiceDiseaseModelService:
     """Thread-safe wrapper around the exported TFLite rice leaf classifier."""
@@ -186,7 +265,11 @@ class RiceDiseaseModelService:
         probs_list = [float(p) for p in probs]
         ranked = sorted(
             [
-                {"label": label, "confidence": round(prob, 4)}
+                {
+                    "label": label,
+                    "confidence": round(prob, 4),
+                    "label_kh": DISEASE_ADVISORIES_KH.get(label, {}).get("name", label),
+                }
                 for label, prob in zip(self.labels, probs_list)
             ],
             key=lambda item: item["confidence"],
@@ -207,6 +290,11 @@ class RiceDiseaseModelService:
                 {"severity": "Unknown", "summary": top["label"], "action": "Inspect field manually."},
             )
         )
+        advisory_kh = (
+            UNCERTAIN_ADVISORY_KH
+            if is_uncertain
+            else DISEASE_ADVISORIES_KH.get(top["label"]) or unknown_advisory_kh(top["label"])
+        )
 
         elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
         return {
@@ -217,6 +305,7 @@ class RiceDiseaseModelService:
             "threshold": confidence_threshold,
             "probabilities": ranked,
             "advisory": advisory,
+            "advisory_kh": dict(advisory_kh),
             "cropped_size": {"width": cropped.width, "height": cropped.height},
             "cropped_image_b64": f"data:image/jpeg;base64,{cropped_b64}",
             "cropped_bytes": cropped_bytes,
