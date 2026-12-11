@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
 import os
 import socket
@@ -15,6 +16,12 @@ from urllib.parse import urlparse
 import cv2
 import numpy as np
 from PIL import Image
+
+try:
+    from bleak import BleakClient, BleakScanner
+except ImportError:  # pragma: no cover - optional at import time
+    BleakClient = None  # type: ignore[assignment]
+    BleakScanner = None  # type: ignore[assignment]
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATASET_TRAIN_DIR = ROOT_DIR / "dataset" / "train_images"
@@ -70,6 +77,10 @@ class TelemetryState:
     ip: str = "192.168.1.1"
     udp_port: int = 8800
     rtsp_url: str = "rtsp://192.168.1.1:7070/webcam"
+    ble_address: str = ""
+    ble_name: str = ""
+    ble_write_uuid: str = ""
+    ble_notify_uuid: str = ""
     pan_x: float = 0.0
     pan_y: float = 0.0
     zoom: float = 1.0
@@ -87,14 +98,27 @@ class DroneService:
         ip = os.getenv("DRONE_IP", preset_cfg["ip"]).strip() or preset_cfg["ip"]
         udp_port = int(os.getenv("DRONE_UDP_PORT", str(preset_cfg["udp_port"])))
         rtsp_url = os.getenv("DRONE_RTSP_URL", preset_cfg["rtsp_url"]).strip() or preset_cfg["rtsp_url"]
+        ble_address = os.getenv("DRONE_BLE_ADDRESS", "").strip()
+        ble_name = os.getenv("DRONE_BLE_NAME", "").strip()
+        ble_write_uuid = os.getenv("DRONE_BLE_WRITE_UUID", "").strip()
+        ble_notify_uuid = os.getenv("DRONE_BLE_NOTIFY_UUID", "").strip()
+        valid_mode = mode if mode in ("demo", "live", "ble") else "demo"
         self.telemetry = TelemetryState(
-            mode=mode if mode in ("demo", "live") else "demo",
-            connected=(mode != "live"),
-            video_source=rtsp_url if mode == "live" else "Demo Paddy Field Feed",
+            mode=valid_mode,
+            connected=(valid_mode == "demo"),
+            video_source=(
+                f"BLE: {ble_name or ble_address or 'Not configured'}"
+                if valid_mode == "ble"
+                else (rtsp_url if valid_mode == "live" else "Demo Paddy Field Feed")
+            ),
             preset=preset,
             ip=ip,
             udp_port=udp_port,
             rtsp_url=rtsp_url,
+            ble_address=ble_address,
+            ble_name=ble_name,
+            ble_write_uuid=ble_write_uuid,
+            ble_notify_uuid=ble_notify_uuid,
         )
 
         self._running = True
@@ -110,8 +134,10 @@ class DroneService:
         self._load_demo_sample(0)
 
         self._control_thread = threading.Thread(target=self._control_loop, daemon=True)
+        self._ble_thread = threading.Thread(target=self._ble_loop_runner, daemon=True)
         self._video_thread = threading.Thread(target=self._video_loop, daemon=True)
         self._control_thread.start()
+        self._ble_thread.start()
         self._video_thread.start()
 
     @staticmethod
@@ -262,6 +288,45 @@ class DroneService:
             "hint": hint,
         }
 
+    async def scan_ble_devices(self, timeout: float = 5.0) -> list[dict[str, Any]]:
+        """Scan nearby Bluetooth Low Energy devices."""
+        if BleakScanner is None:
+            raise RuntimeError("bleak is not installed. Run: python3 -m pip install bleak")
+        discovered = await BleakScanner.discover(timeout=timeout, return_adv=True)
+        devices: list[dict[str, Any]] = []
+        for dev, adv in discovered.values():
+            name = (dev.name or adv.local_name or "").strip()
+            devices.append({
+                "address": dev.address,
+                "name": name or "Unnamed BLE Device",
+                "rssi": adv.rssi,
+                "service_uuids": list(adv.service_uuids or []),
+            })
+        devices.sort(key=lambda d: d["rssi"] if d["rssi"] is not None else -999, reverse=True)
+        return devices
+
+    async def inspect_ble_device(self, address: str) -> dict[str, Any]:
+        """Connect to a BLE device and list its GATT services and characteristics."""
+        if BleakClient is None:
+            raise RuntimeError("bleak is not installed. Run: python3 -m pip install bleak")
+        async with BleakClient(address, timeout=10.0) as client:
+            services_out: list[dict[str, Any]] = []
+            for svc in client.services:
+                chars_out = [
+                    {
+                        "uuid": ch.uuid,
+                        "description": ch.description,
+                        "properties": list(ch.properties),
+                    }
+                    for ch in svc.characteristics
+                ]
+                services_out.append({
+                    "uuid": svc.uuid,
+                    "description": svc.description,
+                    "characteristics": chars_out,
+                })
+            return {"address": address, "services": services_out}
+
     def configure_live(
         self,
         mode: str,
@@ -269,6 +334,10 @@ class DroneService:
         ip: str | None = None,
         udp_port: int | None = None,
         rtsp_url: str | None = None,
+        ble_address: str | None = None,
+        ble_name: str | None = None,
+        ble_write_uuid: str | None = None,
+        ble_notify_uuid: str | None = None,
     ) -> dict[str, Any]:
         with self._lock:
             self.telemetry.mode = mode
@@ -276,12 +345,24 @@ class DroneService:
             preset_cfg = DRONE_PRESETS.get(preset, DRONE_PRESETS["e88_wifi_uav"])
             self.telemetry.ip = ip or preset_cfg["ip"]
             self.telemetry.udp_port = int(udp_port or preset_cfg["udp_port"])
-            self.telemetry.rtsp_url = rtsp_url or preset_cfg["rtsp_url"]
+            self.telemetry.rtsp_url = rtsp_url if rtsp_url is not None else preset_cfg["rtsp_url"]
+            if ble_address is not None:
+                self.telemetry.ble_address = ble_address.strip()
+            if ble_name is not None:
+                self.telemetry.ble_name = ble_name.strip()
+            if ble_write_uuid is not None:
+                self.telemetry.ble_write_uuid = ble_write_uuid.strip()
+            if ble_notify_uuid is not None:
+                self.telemetry.ble_notify_uuid = ble_notify_uuid.strip()
             self.telemetry.last_error = ""
 
             if mode == "demo":
                 self.telemetry.connected = True
                 self.telemetry.video_source = "Demo Paddy Field Feed"
+            elif mode == "ble":
+                self.telemetry.connected = False
+                label = self.telemetry.ble_name or self.telemetry.ble_address or "Select BLE device"
+                self.telemetry.video_source = f"BLE Control: {label}"
             else:
                 self.telemetry.connected = False
                 self.telemetry.video_source = self.telemetry.rtsp_url
@@ -327,6 +408,85 @@ class DroneService:
                 self.telemetry.pan_y = 0.0
                 self.telemetry.zoom = 1.0
         return self.get_status()
+
+    def _ble_loop_runner(self) -> None:
+        asyncio.run(self._ble_loop())
+
+    async def _ble_loop(self) -> None:
+        client: Any = None
+        active_address = ""
+        active_notify_uuid = ""
+
+        while self._running:
+            with self._lock:
+                mode = self.telemetry.mode
+                address = self.telemetry.ble_address
+                write_uuid = self.telemetry.ble_write_uuid
+                notify_uuid = self.telemetry.ble_notify_uuid
+
+            if mode != "ble" or not address or BleakClient is None:
+                if client is not None:
+                    try:
+                        await client.disconnect()
+                    except Exception:
+                        pass
+                    client = None
+                    active_address = ""
+                    active_notify_uuid = ""
+                await asyncio.sleep(0.25)
+                continue
+
+            if client is None or active_address != address or not client.is_connected:
+                if client is not None:
+                    try:
+                        await client.disconnect()
+                    except Exception:
+                        pass
+                try:
+                    client = BleakClient(address, timeout=8.0)
+                    await client.connect()
+                    active_address = address
+                    active_notify_uuid = ""
+                    with self._lock:
+                        self.telemetry.connected = True
+                        self.telemetry.last_error = "" if write_uuid else "BLE connected. Select a Write Characteristic UUID."
+                except Exception as exc:
+                    client = None
+                    with self._lock:
+                        self.telemetry.connected = False
+                        self.telemetry.last_error = f"BLE connect failed: {exc}"
+                    await asyncio.sleep(2.0)
+                    continue
+
+            if notify_uuid and active_notify_uuid != notify_uuid:
+                try:
+                    await client.start_notify(notify_uuid, lambda _sender, _data: None)
+                    active_notify_uuid = notify_uuid
+                except Exception:
+                    pass
+
+            if write_uuid:
+                try:
+                    with self._lock:
+                        pkt = self._build_e88_packet()
+                    await client.write_gatt_char(write_uuid, pkt, response=False)
+                    with self._lock:
+                        self.telemetry.connected = True
+                        self.telemetry.packets_sent += 1
+                        self.telemetry.last_error = ""
+                except Exception as exc:
+                    with self._lock:
+                        self.telemetry.connected = False
+                        self.telemetry.last_error = f"BLE write error: {exc}"
+                    try:
+                        await client.disconnect()
+                    except Exception:
+                        pass
+                    client = None
+                    await asyncio.sleep(1.0)
+                    continue
+
+            await asyncio.sleep(0.05)  # 20 Hz
 
     def _control_loop(self) -> None:
         while self._running:
@@ -386,7 +546,7 @@ class DroneService:
                 mode = self.telemetry.mode
                 rtsp_url = self.telemetry.rtsp_url
 
-            if mode == "demo":
+            if mode in ("demo", "ble"):
                 if cap is not None:
                     cap.release()
                     cap = None
@@ -395,7 +555,7 @@ class DroneService:
                 if jpg:
                     with self._lock:
                         self._latest_frame_jpg = jpg
-                time.sleep(0.06)  # ~16 FPS demo feed
+                time.sleep(0.06)  # ~16 FPS demo/camera-fallback feed
                 continue
 
             # Live RTSP/HTTP mode
@@ -449,5 +609,10 @@ class DroneService:
                 "ip": t.ip,
                 "udp_port": t.udp_port,
                 "rtsp_url": t.rtsp_url,
+                "ble_available": BleakClient is not None,
+                "ble_address": t.ble_address,
+                "ble_name": t.ble_name,
+                "ble_write_uuid": t.ble_write_uuid,
+                "ble_notify_uuid": t.ble_notify_uuid,
                 "presets": DRONE_PRESETS,
             }

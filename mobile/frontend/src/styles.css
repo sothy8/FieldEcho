@@ -1030,3 +1030,64 @@ button, input, select, textarea { font-family: inherit; }
 @media (max-width: 760px) {
   .chat-drawer { width: 100vw; border-left: none; }
 }
+
+/* BLE SCANNER UI */
+.ble-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ble-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.ble-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ble-item.selected {
+  border-color: var(--primary);
+  background: rgba(16, 185, 129, 0.14);
+}
+.ble-char-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--surface-2);
+  border-radius: 8px;
+  font-size: 0.78rem;
+}
+.ble-char-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ble-char-info code {
+  color: #6ee7b7;
+  font-size: 0.74rem;
+  word-break: break-all;
+}
+.ble-char-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}

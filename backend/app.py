@@ -96,6 +96,14 @@ class DroneConfigRequest(BaseModel):
     ip: str | None = None
     udp_port: int | None = None
     rtsp_url: str | None = None
+    ble_address: str | None = None
+    ble_name: str | None = None
+    ble_write_uuid: str | None = None
+    ble_notify_uuid: str | None = None
+
+
+class BleInspectRequest(BaseModel):
+    address: str
 
 
 class DroneProbeRequest(BaseModel):
@@ -191,6 +199,23 @@ def probe_drone(req: DroneProbeRequest) -> dict[str, Any]:
     return drone_service.probe_connection(req.ip, req.udp_port, req.rtsp_url)
 
 
+@app.post("/api/drone/ble/scan")
+async def scan_ble_devices() -> dict[str, Any]:
+    try:
+        devices = await drone_service.scan_ble_devices(timeout=5.0)
+        return {"devices": devices}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/drone/ble/inspect")
+async def inspect_ble_device(req: BleInspectRequest) -> dict[str, Any]:
+    try:
+        return await drone_service.inspect_ble_device(req.address)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
 @app.post("/api/drone/config")
 def configure_drone(req: DroneConfigRequest) -> dict[str, Any]:
     return drone_service.configure_live(
@@ -199,6 +224,10 @@ def configure_drone(req: DroneConfigRequest) -> dict[str, Any]:
         ip=req.ip,
         udp_port=req.udp_port,
         rtsp_url=req.rtsp_url,
+        ble_address=req.ble_address,
+        ble_name=req.ble_name,
+        ble_write_uuid=req.ble_write_uuid,
+        ble_notify_uuid=req.ble_notify_uuid,
     )
 
 

@@ -209,6 +209,10 @@ export default function App() {
       ? status.flying
         ? t("pill.demoFlying")
         : t("pill.demoReady")
+      : status.mode === "ble"
+      ? status.connected
+        ? "BLE CONNECTED"
+        : "BLE WAITING"
       : status.connected
       ? t("pill.live")
       : t("pill.e88Waiting");
@@ -339,6 +343,14 @@ export default function App() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
+          })
+        }
+        onBleScan={() => api("/api/drone/ble/scan", { method: "POST" })}
+        onBleInspect={(address) =>
+          api("/api/drone/ble/inspect", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ address }),
           })
         }
         onSave={async (payload) => {

@@ -271,6 +271,10 @@ export default function FpvCockpit({
       ? status.flying
         ? t("pill.demoFlying")
         : t("pill.demoReady")
+      : status.mode === "ble"
+      ? status.connected
+        ? "BLE • READY"
+        : "BLE • WAITING"
       : status.connected
       ? t("pill.live")
       : t("pill.waiting");
